@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" class="loading">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9,9 +9,31 @@
 <meta name="theme-color" content="#0b0b0b">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <link rel="preload" href="fonts/unbounded-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Pantalla de entrada: pinta al instante, antes que nada */
+html.loading{ overflow: hidden; }
+#intro{ position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: #0b0b0b; color: #f5f5f5; transition: opacity 400ms cubic-bezier(.23,1,.32,1), transform 400ms cubic-bezier(.23,1,.32,1); }
+#intro.out{ opacity: 0; transform: translate3d(0,-14px,0); pointer-events: none; }
+.in-wrap{ display: grid; justify-items: center; gap: 22px; padding: 24px; }
+.in-ring{ position: relative; width: 132px; height: 132px; display: grid; place-items: center; }
+.in-ring svg{ position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.in-ring circle{ fill: none; stroke-width: 3; }
+.in-ring .tr{ stroke: rgba(243,239,232,.14); }
+.in-ring .bar{ stroke: #e0262c; stroke-dasharray: 389.6; stroke-dashoffset: 389.6; stroke-linecap: butt; transition: stroke-dashoffset 450ms cubic-bezier(.23,1,.32,1); }
+.in-ring img{ width: 56px; height: 56px; }
+.in-word{ margin: 0; font: 900 1.375rem/1 "Unbounded","Arial Black",Arial,sans-serif; letter-spacing: .04em; }
+.in-msg{ margin: 0; min-height: 1.4em; color: #a6a29b; font: 400 .875rem/1.4 "Inter",system-ui,sans-serif; }
+@media (prefers-reduced-motion: reduce){ #intro, .in-ring .bar{ transition: none; } }
+</style>
 <link rel="stylesheet" href="styles.css">
+<noscript><style>#intro{ display: none; } html.loading{ overflow: auto; }</style></noscript>
 </head>
 <body data-view="publico">
+<div id="intro" role="status" aria-live="polite"><div class="in-wrap">
+  <div class="in-ring"><svg viewBox="0 0 132 132" aria-hidden="true"><circle class="tr" cx="66" cy="66" r="62"/><circle class="bar" id="in-bar" cx="66" cy="66" r="62"/></svg><img src="img/logo.webp" width="56" height="56" alt=""></div>
+  <p class="in-word">MIA FIT</p>
+  <p class="in-msg" id="in-msg">Preparando la sala</p>
+</div></div>
 <a class="skip" href="#contenido">Saltar al contenido</a>
 
 <!-- Fondo 3D: un lienzo fijo y su respaldo en CSS -->
@@ -171,6 +193,13 @@
 <div id="vista-app" hidden></div>
 <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
+<script>
+/* Mientras carga, el fondo no se puede usar ni leer. Si el módulo no llegara a arrancar, a los 22 s se abre igual. */
+(function () { var ids = ['top', 'vista-publica', 'vista-app'], els = ids.map(function (i) { return document.getElementById(i); });
+  els.forEach(function (e) { if (e) { e.setAttribute('inert', ''); e.setAttribute('aria-hidden', 'true'); } });
+  window.__miaUnlock = function () { els.forEach(function (e) { if (e) { e.removeAttribute('inert'); e.removeAttribute('aria-hidden'); } }); document.documentElement.classList.remove('loading'); };
+  setTimeout(function () { if (!window.__miaOpened) { window.__miaUnlock(); var i = document.getElementById('intro'); if (i) i.remove(); } }, 22000); })();
+</script>
 <script type="module" src="app.js"></script>
 </body>
 </html>

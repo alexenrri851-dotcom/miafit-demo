@@ -82,10 +82,9 @@ function setupReveal() {
   $$('.sec-head h2, .loc-text h2').forEach(h => { if (!h.querySelector('.mk')) { h.innerHTML = `<span class="mk"><span>${h.innerHTML}</span></span>`; } });
   $$('.sec-head p, .premium, .board .contact-grid, .community > *, .loc > *, .week-wrap, .filters, .open-hours, .legend, .prices > *').forEach(e => e.classList.add('rv'));
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px', threshold: .08 });
-  $$('.rv, .mk').forEach(e => { e.style.transitionDelay = ''; io.observe(e); });
+  $$('.rv, .mk').forEach(e => { if (!e.closest('.hero')) { e.style.transitionDelay = ''; io.observe(e); } });
   $$('.fam-list .rv, .gear .rv, .slots .rv').forEach((e, i) => { e.style.transitionDelay = (i % 4) * 70 + 'ms'; });
-  // revelado inmediato de lo que ya se ve al cargar
-  requestAnimationFrame(() => $$('#inicio .rv, #inicio .mk').forEach(e => e.classList.add('in')));
+  $$('.hero-in > *').forEach((e, i) => { e.classList.add('rv'); e.style.transitionDelay = (i * 90) + 'ms'; });   // la portada entra al abrir la entrada
 }
 let pxTick = false;
 function parallax() {
@@ -150,8 +149,43 @@ function init() {
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('#main-nav').classList.remove('open'); $('#menu-btn').setAttribute('aria-expanded', 'false'); } });
   addEventListener('scroll', () => { parallax(); updateActiveNav(); }, { passive: true });
   addEventListener('resize', parallax);
-  scene = startScene({ canvas: $('#scene'), fallback: $('#ring-css'), paused: motionState() });
+  scene = startScene({ canvas: $('#scene'), fallback: $('#ring-css'), paused: motionState(), onStep: n => mark(n) });
   applyMotion();
+  intro();
   addEventListener('hashchange', route); route(); updateActiveNav(); parallax();
 }
+
+/* ---------- pantalla de entrada: la web no se muestra hasta que todo está cargado ---------- */
+const T0 = performance.now(), debug = /[?&]debug\b/.test(location.search), MSG = { fonts: 'Cargando tipografías', images: 'Preparando las fotos', three: 'Cargando el 3D', scene: 'Montando el disco', compiled: 'Calentando las escenas', stable: 'Listo' };
+window.__miaMarks = {};
+function mark(n) {
+  if (window.__miaMarks[n]) return; window.__miaMarks[n] = Math.round(performance.now() - T0);
+  if (debug) console.log(`[miafit] ${n} ${window.__miaMarks[n]} ms`);
+  const done = Object.keys(window.__miaMarks).filter(k => MSG[k] && k !== 'open').length, bar = document.getElementById('in-bar'), msg = document.getElementById('in-msg');
+  if (bar) bar.style.strokeDashoffset = String(389.6 * (1 - done / 6));
+  const next = ['fonts', 'images', 'three', 'scene', 'compiled', 'stable'].find(k => !window.__miaMarks[k]); if (msg) msg.textContent = MSG[next || 'stable'];
+}
+const within = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms))]);
+async function intro() {
+  const fonts = (async () => {
+    await Promise.all(['900 1em Unbounded', '800 1em Unbounded', '400 1em Inter', '600 1em Inter', '400 1em Yellowtail'].map(f => document.fonts.load(f, 'MIA FIT clase familia')));
+    await document.fonts.ready; mark('fonts');
+  })();
+  const images = (async () => {
+    const imgs = $$('img'); imgs.forEach(i => { i.loading = 'eager'; });                      // también las que están fuera de pantalla
+    await Promise.all(imgs.map(i => i.decode().catch(() => {}))); mark('images');
+  })();
+  await within(Promise.all([fonts, images, scene.ready]), 20500);
+  const raf = () => new Promise(r => requestAnimationFrame(r)); await raf(); await raf(); mark('stable');
+  window.__miaOpened = true; mark('open');
+  const el = document.getElementById('intro'), go = () => {
+    window.__miaUnlock && window.__miaUnlock(); el && el.remove();
+    document.body.tabIndex = -1; document.body.focus({ preventScroll: true }); document.body.removeAttribute('tabindex');
+    $$('.hero-in > *').forEach(e => e.classList.add('in'));
+    const h = location.hash.slice(1), t = h && document.getElementById(h); if (t && !h.startsWith('acceso') && !h.startsWith('portal')) t.scrollIntoView(); else window.scrollTo(0, 0);
+  };
+  if (mqReduce.matches || !el) { go(); return; }
+  el.classList.add('out'); setTimeout(go, 420);
+}
+
 init();

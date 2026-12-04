@@ -33,7 +33,8 @@ function readProgress(secs) {
   return lerp(secs[i].idx, secs[i + 1].idx, smooth(t));
 }
 
-export function startScene({ canvas, fallback, paused }) {
+export function startScene({ canvas, fallback, paused, onStep = () => {} }) {
+  let resolveReady; const ready = new Promise(r => { resolveReady = r; });
   const secs = [...document.querySelectorAll('[data-scene]')].map(el => ({ el, idx: +el.dataset.scene }));
   const mobile = () => innerWidth < 900 || matchMedia('(pointer: coarse)').matches;
   const ctl = { s: 0, target: 0, paused: !!paused, active: true };
@@ -43,6 +44,7 @@ export function startScene({ canvas, fallback, paused }) {
     if (mode === 'css') return; mode = 'css'; canvas.classList.remove('ready'); canvas.hidden = true; fallback.hidden = false;
     const paint = () => { const g = blend(ctl.target, mobile()).g; fallback.style.setProperty('--tx', g.x * 50 + 'vw'); fallback.style.setProperty('--ty', g.y * -50 + 'vh'); fallback.style.setProperty('--sc', g.s); fallback.style.setProperty('--rx', g.rx * -57 + 'deg'); fallback.style.setProperty('--ry', g.ry * 57 + 'deg'); };
     paint(); addEventListener('scroll', () => requestAnimationFrame(paint), { passive: true }); addEventListener('resize', paint);
+    ['three', 'scene', 'compiled'].forEach(onStep); resolveReady('css');          // con el respaldo CSS la entrada abre sin esperar al 3D
   }
   addEventListener('scroll', () => { readTarget(); ctl.need && ctl.need(); }, { passive: true });
   addEventListener('resize', () => { readTarget(); ctl.resize && ctl.resize(); });
@@ -50,13 +52,15 @@ export function startScene({ canvas, fallback, paused }) {
 
   const canGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
   if (!canGL) cssFallback(); else {
-    const timer = setTimeout(() => { if (mode === 'wait') cssFallback(); }, 9000);          // CDN lento: respaldo a los 9 s
+    const timer = setTimeout(() => { if (mode === 'wait') cssFallback(); }, 20000);          // tope de 20 s: se abre con el respaldo CSS
     import('three').then(async THREE => {
       const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js');
       if (mode === 'css') return;
+      onStep('three');
       const mob = mobile();
       const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
       renderer.setClearColor(0x000000, 0); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+      if (/[?&]debug\b/.test(location.search)) window.__miaGL = renderer;   // solo con ?debug: para comprobar que no hay compilaciones tras abrir
       const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, .1, 50); cam.position.set(0, 0, 7);
       const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), .03).texture; scene.environmentIntensity = .8;
       const brass = new THREE.DirectionalLight(0xffb866, 4.2); brass.position.set(-.5, 4, -3); scene.add(brass);   // latón: arriba y detrás
@@ -117,6 +121,23 @@ export function startScene({ canvas, fallback, paused }) {
         const w = innerWidth, h = innerHeight; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, mobile() ? 1.25 : 1.5)); renderer.setSize(w, h, false);
         canvas.style.width = w + 'px'; canvas.style.height = h + 'px'; cam.aspect = w / h; cam.updateProjectionMatrix(); ctl.need();
       }
+      function place(p, halfW, halfH, drx, dry) {
+        const g = p.g;
+        group.position.set(g.x * halfW, g.y * halfH, 0); group.scale.setScalar(g.s);
+        group.rotation.set(g.rx + drx, g.ry + dry, g.rz);
+        discs.forEach((d, i) => { const q = p.d[i]; d.visible = q.y > -5.5; d.position.set(q.x, q.y, q.z); d.rotation.set(q.rx, q.ry, q.rz); d.scale.setScalar(q.s); });
+        discs[0].parts.forEach((me, i) => { me.position.z = p.pz[i]; });
+        const tk = p.tick * p.tick * p.tick; tickMat.opacity = tk; ticks.visible = tk > .01;
+        shadow.position.set(g.x * halfW, g.y * halfH + p.sh.y * g.s, -1); shadow.scale.set(p.sh.sx * g.s * 1.05, .3 * g.s, 1); shMat.opacity = p.sh.o;
+      }
+      // calentamiento: compila todos los materiales con todas las mallas visibles y pinta cada estado una vez (fuera de la vista),
+      // así el scroll no provoca compilaciones de shaders ni subidas de texturas a mitad de camino
+      function warmUp() {
+        const m = mobile(), halfH = 7 * Math.tan(16 * Math.PI / 180), halfW = halfH * cam.aspect;
+        discs.forEach(d => { d.visible = true; }); ticks.visible = true; tickMat.opacity = 1;
+        renderer.compile(scene, cam);
+        for (const k of [1, 2, 3, 4, 5, 0]) { place(blend(k, m), halfW, halfH, 0, 0); renderer.render(scene, cam); }
+      }
       let raf = 0, last = performance.now(), t = 0;
       function frame(now) {
         raf = 0; const dt = Math.min(.05, (now - last) / 1000); last = now;
@@ -127,12 +148,7 @@ export function startScene({ canvas, fallback, paused }) {
         if (!still) t += dt;
         ptr.cx = lerp(ptr.cx, still || m ? 0 : ptr.x, 1 - Math.exp(-dt * 5)); ptr.cy = lerp(ptr.cy, still || m ? 0 : ptr.y, 1 - Math.exp(-dt * 5));
         const w0 = p.w0, sway = still ? 0 : Math.sin(t * .35) * .7 * w0;
-        group.position.set(g.x * halfW, g.y * halfH, 0); group.scale.setScalar(g.s);
-        group.rotation.set(g.rx + ptr.cy * .12 * w0, g.ry + sway + ptr.cx * .25 * w0, g.rz);
-        discs.forEach((d, i) => { const q = p.d[i]; d.visible = q.y > -5.5; d.position.set(q.x, q.y, q.z); d.rotation.set(q.rx, q.ry, q.rz); d.scale.setScalar(q.s); });
-        discs[0].parts.forEach((me, i) => { me.position.z = p.pz[i]; });
-        const tk = p.tick * p.tick * p.tick; tickMat.opacity = tk; ticks.visible = tk > .01;
-        shadow.position.set(g.x * halfW, g.y * halfH + p.sh.y * g.s, -1); shadow.scale.set(p.sh.sx * g.s * 1.05, .3 * g.s, 1); shMat.opacity = p.sh.o;
+        place(p, halfW, halfH, ptr.cy * .12 * w0, sway + ptr.cx * .25 * w0);
         renderer.render(scene, cam);
         if (ctl.s !== ctl.target || (!still && w0 > .02) || Math.abs(ptr.cx - (m ? 0 : ptr.x)) > .002 || Math.abs(ptr.cy - (m ? 0 : ptr.y)) > .002) ctl.need();   // solo seguimos si hay cambio o movimiento
       }
@@ -141,12 +157,15 @@ export function startScene({ canvas, fallback, paused }) {
       addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !ctl.paused) { ptr.x = e.clientX / innerWidth * 2 - 1; ptr.y = e.clientY / innerHeight * 2 - 1; ctl.need(); } }, { passive: true });
       document.addEventListener('visibilitychange', () => ctl.need());
       canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); cssFallback(); });
-      clearTimeout(timer); resize(); mode = '3d'; ctl.need(); requestAnimationFrame(() => canvas.classList.add('ready'));
+      clearTimeout(timer); resize(); onStep('scene');
+      warmUp(); ctl.s = ctl.target; onStep('compiled');
+      mode = '3d'; ctl.need(); canvas.classList.add('ready'); resolveReady('3d');
     }).catch(() => { clearTimeout(timer); cssFallback(); });
   }
   return {
     setPaused(v) { ctl.paused = !!v; if (v) ptr.x = ptr.y = 0; ctl.need && ctl.need(); },
     setActive(v) { ctl.active = !!v; if (v) { readTarget(); ctl.need && ctl.need(); } },
+    ready,
     get mode() { return mode; },
   };
 }
