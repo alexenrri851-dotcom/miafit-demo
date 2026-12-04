@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MIA FIT · Gimnasio de boxeo, MMA y musculación en Tavernes Blanques · demo</title>
+<meta name="description" content="Demo web de MIA FIT: musculación, clases dirigidas, boxeo y MMA, y clases para niños y jóvenes en Tavernes Blanques, Valencia.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0b0b">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<link rel="preload" href="fonts/unbounded-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-view="publico">
+<a class="skip" href="#contenido">Saltar al contenido</a>
+
+<!-- Fondo 3D: un lienzo fijo y su respaldo en CSS -->
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="ring-css" id="ring-css" aria-hidden="true" hidden><i></i><i></i><i></i><i></i></div>
+
+<header class="site-head" id="top">
+  <a class="brand" href="#inicio" aria-label="MIA FIT, inicio">
+    <img src="img/logo.webp" width="40" height="40" alt="">
+    <span class="brand-word">MIA FIT</span>
+  </a>
+  <nav class="main-nav" id="main-nav" aria-label="Principal">
+    <a href="#inicio">Inicio</a>
+    <a href="#entrenamientos">Entrenamientos</a>
+    <a href="#equipamiento">Equipamiento</a>
+    <a href="#horarios">Horarios</a>
+    <a href="#gimnasio">El gimnasio</a>
+    <a href="#acceso" class="nav-socios">Área de socios</a>
+    <a href="#contacto">Contacto</a>
+  </nav>
+  <button type="button" class="motion-ico" id="motion-btn" data-motion aria-pressed="false" aria-label="Pausar movimiento" title="Pausar movimiento"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path class="i-pause" d="M7 5h3.5v14H7zM13.500 5H17v14h-3.500z"/><path class="i-play" d="M8 5l11 7-11 7z"/></svg></button>
+  <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="main-nav">Menú</button>
+</header>
+
+<div id="vista-publica">
+<main id="contenido" tabindex="-1">
+
+  <!-- 1. Portada -->
+  <section class="hero" id="inicio" data-scene="0" aria-labelledby="h-hero">
+    <div class="hero-in">
+      <h1 id="h-hero" class="lema"><span class="l1">Fuerza con <em class="brush">clase</em>.</span> <span class="l2">Alma de <em class="brush">familia</em>.</span></h1>
+      <p class="hero-sub">Musculación, clases dirigidas, boxeo y MMA, y clases para niños y jóvenes en Tavernes Blanques.</p>
+      <div class="hero-cta">
+        <a class="btn btn-red" href="#entrenamientos">Ver entrenamientos</a>
+        <a class="btn btn-line" href="tel:+34961851994" data-tel>Llamar</a>
+        <a class="btn btn-line" id="wa-hero" href="#" target="_blank" rel="noopener" hidden>Preguntar por WhatsApp</a>
+      </div>
+      <p class="hero-meta" data-hours-line></p>
+    </div>
+  </section>
+
+  <!-- 2. Entrenamientos -->
+  <section class="sec" id="entrenamientos" data-scene="1" aria-labelledby="h-ent">
+    <div class="board">
+      <header class="sec-head"><h2 id="h-ent">Qué puedes entrenar</h2><p>Cuatro familias de entrenamiento. Las clases de cada una salen en la parrilla de horarios.</p></header>
+      <div class="fam-list" id="fam-list"></div>
+      <aside class="premium" aria-labelledby="h-prem">
+        <h3 id="h-prem">Servicios premium</h3>
+        <ul>
+          <li>Dieta y rutina con seguimiento semanal</li>
+          <li>Entrenamiento personal de musculación</li>
+          <li>Clases privadas de boxeo</li>
+        </ul>
+        <a class="link" href="#tarifas">Ver precios</a>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 3. Equipamiento -->
+  <section class="sec" id="equipamiento" data-scene="2" aria-labelledby="h-eq">
+    <header class="sec-head plain"><h2 id="h-eq">La sala, tal como es</h2><p>Estas son las zonas que se ven en las fotos de la propia cuenta del gimnasio. El resto está pendiente de fotografiar.</p></header>
+    <div class="gear" id="gear"></div>
+  </section>
+
+  <!-- 4. Horarios -->
+  <section class="sec" id="horarios" data-scene="3" aria-labelledby="h-hor">
+    <div class="board">
+      <header class="sec-head"><h2 id="h-hor">Horarios de clases</h2><p data-schedule-note></p></header>
+      <div class="filters" role="group" aria-label="Filtrar por familia" id="filters"></div>
+      <div class="day-tabs" role="tablist" aria-label="Día de la semana" id="day-tabs"></div>
+      <div class="day-panel" id="day-panel" role="tabpanel" tabindex="0"></div>
+      <div class="week-wrap" id="week-wrap"><table class="week" id="week"></table></div>
+      <ul class="legend" aria-label="Leyenda de las familias" id="legend"></ul>
+      <div class="open-hours">
+        <h3>Horario de apertura</h3>
+        <dl id="open-hours"></dl>
+        <p class="note" data-hours-note></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Tarifas -->
+  <section class="sec" id="tarifas" data-scene="3" aria-labelledby="h-tar">
+    <div class="board board-prices">
+      <header class="sec-head"><h2 id="h-tar">Tarifas</h2><p class="source" data-tarifas-note></p></header>
+      <div class="prices" id="prices"></div>
+    </div>
+  </section>
+
+  <!-- 6. El gimnasio y su comunidad -->
+  <section class="sec" id="gimnasio" data-scene="4" aria-labelledby="h-gym">
+    <header class="sec-head plain"><h2 id="h-gym">El gimnasio y su gente</h2></header>
+    <div class="community">
+      <figure class="ph-photo p1"><div class="px"><img src="img/reel-2026-10-06.webp" width="360" height="640" loading="lazy" alt="Un chico boxea con vendas rojas junto al ring de la sala de MIA FIT."></div></figure>
+      <p class="big-lema" aria-label="Fuerza con clase. Alma de familia.">Fuerza con <em class="brush">clase</em>. Alma de <em class="brush">familia</em>.</p>
+      <figure class="ph-photo p2"><div class="px"><img src="img/reel-2026-10-08.webp" width="360" height="640" loading="lazy" alt="Un socio entrena en una bicicleta de aire con el ring y fotos enmarcadas al fondo."></div></figure>
+      <p class="comm-text">Fuerza para entrenar en serio, y un sitio donde te conocen. Las fotos de esta sección son de la sala real.</p>
+      <div class="slots" id="slots"></div>
+    </div>
+  </section>
+
+  <!-- 7. Opiniones y ubicación -->
+  <section class="sec" id="ubicacion" data-scene="5" aria-labelledby="h-ubi">
+    <div class="loc">
+      <div class="map-block" aria-hidden="true"><span class="street">Av. de les Corts Valencianes</span><span class="pin"></span></div>
+      <div class="loc-text">
+        <h2 id="h-ubi">Dónde estamos</h2>
+        <address><strong data-addr-short></strong><br><span data-addr-city></span></address>
+        <p><a class="tel" href="tel:+34961851994" data-tel-text></a></p>
+        <dl class="mini-hours" id="mini-hours"></dl>
+        <div class="loc-cta">
+          <a class="btn btn-red" data-maps target="_blank" rel="noopener" href="#">Cómo llegar</a>
+          <a class="btn btn-line" data-maps target="_blank" rel="noopener" href="#">Ver reseñas en Google Maps</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. Contacto -->
+  <section class="sec" id="contacto" data-scene="5" aria-labelledby="h-con">
+    <div class="board">
+      <header class="sec-head"><h2 id="h-con">Pregúntanos</h2><p data-booking></p></header>
+      <div class="contact-grid">
+        <div class="contact-ways">
+          <a class="btn btn-red" href="tel:+34961851994" data-tel>Llamar al&nbsp;<span data-phone-text></span></a>
+          <a class="btn btn-line" data-ig target="_blank" rel="noopener" href="#">Escribir por Instagram</a>
+          <a class="btn btn-line" data-maps target="_blank" rel="noopener" href="#">Cómo llegar</a>
+          <a class="btn btn-line" id="wa-contact" href="#" target="_blank" rel="noopener" hidden>Preguntar por WhatsApp</a>
+        </div>
+        <form class="ask" id="ask-form" novalidate>
+          <p class="demo-flag">Demo: este formulario no envía nada.</p>
+          <label for="f-name">Nombre</label><input id="f-name" name="name" autocomplete="name" required>
+          <label for="f-contact">Teléfono o correo</label><input id="f-contact" name="contact" autocomplete="off" required>
+          <label for="f-msg">¿Qué quieres saber?</label><textarea id="f-msg" name="msg" rows="3" required></textarea>
+          <p class="err" id="ask-err" role="alert" hidden></p>
+          <button type="submit" class="btn btn-red">Enviar pregunta</button>
+          <p class="ok" id="ask-ok" role="status" hidden>Demo: este formulario no envía nada. Para preguntar de verdad, llama o escribe por Instagram.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <p><strong>MIA FIT</strong> · <span data-addr-short></span>, <span data-addr-city></span> · <a data-tel-text href="tel:+34961851994"></a></p>
+  <p class="foot-note">Demo de diseño. Tarifas y horarios tomados de los carteles de Instagram de septiembre de 2026; confirmar antes de publicar. Fotos de la cuenta de Instagram de MIA FIT.</p>
+</footer>
+
+<nav class="tabbar" id="tabbar" aria-label="Accesos rápidos">
+  <a href="#horarios">Horarios</a>
+  <a href="tel:+34961851994" data-tel>Llamar</a>
+  <a data-maps target="_blank" rel="noopener" href="#">Cómo llegar</a>
+</nav>
+</div>
+
+<!-- Acceso y portal (demo): los pinta portal.js -->
+<div id="vista-app" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
