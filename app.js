@@ -6,6 +6,7 @@ import { startEscena } from './escena.js';
 import { esc, applyWa, hasSession, pricesHtml } from './shared.js';
 import { renderActividades } from './actividades.js';
 import { renderZonas, renderTour, startProgress, renderMani } from './recorrido.js';
+import { prepEntrada, playEntrada } from './entrada.js';
 import { renderRibbon, renderKids, renderGallery, renderLocation } from './secciones.js';
 import { renderPrimerDia, renderResenas, renderLlegar } from './primerdia.js';
 
@@ -157,7 +158,7 @@ function syncUser() { const b = $('#user-btn'); if (b) b.href = hasSession() ? '
 /* ---------- arranque ---------- */
 let scene = null;
 function init() {
-  fillCfg(); renderActividades(); renderRibbon(); renderKids(); renderZonas(); renderMani(); renderTour(); startProgress(); renderGallery(); renderLocation(); renderPrimerDia(); renderResenas(); renderLlegar(); fillWa(); renderPrices(); renderSchedule(); bindSchedule(); bindForm(); setupReveal();
+  fillCfg(); prepEntrada(); renderActividades(); renderRibbon(); renderKids(); renderZonas(); renderMani(); renderTour(); startProgress(); renderGallery(); renderLocation(); renderPrimerDia(); renderResenas(); renderLlegar(); fillWa(); renderPrices(); renderSchedule(); bindSchedule(); bindForm(); setupReveal();
   motionOff = localStorage.getItem('miafit.motion') === 'off';
   const applyMotion = () => { document.body.classList.toggle('motion-off', motionState()); $$('[data-motion]').forEach(b => { b.setAttribute('aria-pressed', String(motionState())); const st = b.querySelector('.mv-state'); if (st) st.textContent = motionState() ? ' · activado' : ''; }); scene && scene.setPaused(motionState()); parallax(); escenaCtl && escenaCtl.refresh(); };
   setMotion = v => { motionOff = !!v; localStorage.setItem('miafit.motion', motionOff ? 'off' : 'on'); applyMotion(); };
@@ -207,7 +208,7 @@ async function intro() {
   const raf = () => new Promise(r => requestAnimationFrame(r)); await raf(); await raf(); mark('stable');
   window.__miaOpened = true; mark('open');
   const el = document.getElementById('intro'), go = () => {
-    window.__miaUnlock && window.__miaUnlock(); el && el.remove();
+    window.__miaUnlock && window.__miaUnlock(); el && el.remove(); playEntrada();
     document.body.tabIndex = -1; document.body.focus({ preventScroll: true }); document.body.removeAttribute('tabindex');
     const h = location.hash.slice(1); if (h && !h.startsWith('acceso') && !h.startsWith('portal')) history.replaceState(null, '', location.pathname + location.search); window.scrollTo(0, 0);
   };
