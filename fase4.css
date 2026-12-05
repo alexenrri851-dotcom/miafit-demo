@@ -24,16 +24,17 @@
 .mv-state{ color: var(--red-text); }
 
 /* ---------- escena del saco ---------- */
+#esc-canvas[hidden], #esc-gl[hidden]{ display: none; }
 .escena{ position: relative; height: 220vh; height: 220svh; width: 100%; margin: calc(var(--hh) * -1) 0 0; padding: 0; min-height: 0; display: block; z-index: 1; }
 @media (min-width: 900px){ .escena{ height: 300vh; height: 300svh; } }
 .esc-stick{ position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; contain: paint; }
 .esc-world{ position: absolute; inset: 0; transform-origin: 50% 50%; }
-#esc-canvas{ position: absolute; inset: 0; width: 100%; height: 100%; display: block; transform-origin: 50% 55%; will-change: transform; }
+#esc-canvas, #esc-gl{ position: absolute; inset: 0; width: 100%; height: 100%; display: block; transform-origin: 50% 55%; will-change: transform; }
 .esc-vig{ position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(11,11,11,.9) 0, rgba(11,11,11,.5) 22%, rgba(11,11,11,0) 40%, rgba(11,11,11,0) 62%, rgba(11,11,11,.55) 80%, rgba(11,11,11,.92) 100%), radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(11,11,11,.6) 100%); }
 .esc-top{ position: absolute; left: 0; right: 0; top: calc(var(--hh) + 10px); padding: 0 var(--pad); display: grid; }
 .esc-top > *{ grid-area: 1 / 1; }
 .esc-bot{ position: absolute; left: 0; right: 0; bottom: calc(108px + env(safe-area-inset-bottom, 0px)); padding: 0 var(--pad); }
-@media (min-width: 900px){ .esc-tag{ bottom: 16px; } .esc-top, .esc-bot{ width: min(1200px, 100%); left: 50%; transform: translateX(-50%); } .esc-bot{ bottom: 56px; } .esc-top{ top: calc(var(--hh) + 28px); } }
+@media (min-width: 900px){ .esc-top, .esc-bot{ width: min(1200px, 100%); margin-inline: auto; } /* centrado sin transform: la entrada de textos (.esc-t) ya usa transform */ .esc-bot{ bottom: 56px; } .esc-top{ top: calc(var(--hh) + 28px); } }
 .esc-top .lema{ font-size: clamp(1.625rem, 8vw, 4.25rem); text-shadow: 0 2px 18px rgba(0,0,0,.6); }
 .esc-top .hero-sub{ margin-top: 0; text-shadow: 0 2px 14px rgba(0,0,0,.7); max-width: 40ch; }
 .esc-top .hero-meta{ margin-top: 10px; font-size: .8125rem; color: var(--paper); }
@@ -49,7 +50,6 @@
 .escena.st-2 .t2, .escena.st-3 .t2{ transition-delay: 120ms; }
 .escena.st-3 .t3{ transition-delay: 60ms; }
 .escena:not(.st-1) .t1{ transform: translate3d(0, -14px, 0); }
-.esc-tag{ position: absolute; right: var(--pad); bottom: calc(82px + env(safe-area-inset-bottom, 0px)); font: 600 .6875rem/1 var(--font); color: var(--muted); padding: 5px 8px; border: 1px solid rgba(243,239,232,.25); border-radius: 2px; background: rgba(11,11,11,.5); pointer-events: none; }
 /* golpe: destello breve, sacudida de 120 ms y un barrido rojo fino en diagonal (sin chispas ni neón) */
 .esc-flash{ position: absolute; inset: 0; background: #f3efe8; opacity: 0; pointer-events: none; }
 .esc-sweep{ position: absolute; left: -30%; top: -10%; width: 160%; height: 3px; background: var(--red); opacity: 0; pointer-events: none; transform: translate3d(-100%, 0, 0) rotate(-24deg); transform-origin: 0 50%; top: 62%; }

@@ -20,9 +20,8 @@ export const CONTACT = {
 // Un solo sitio para toda la web. Con el número vacío no se crea ningún enlace falso: el botón sale desactivado.
 export const WHATSAPP = { number: '', message: 'Hola, quería información sobre MIA FIT y la primera clase.' };
 
-// Escena del saco de la portada (fotogramas por scroll). Mientras ready sea false se usa una imagen provisional.
-// Al tener los fotogramas (ver README): ponlos en img/escena/desktop y img/escena/mobile, pon frames y ready: true.
-export const ESCENA = { frames: 0, desktopW: 1600, mobileW: 828, ready: false, placeholder: 'img/reel-2026-10-06.webp' };
+// Portada: fotogramas del vídeo en img/escena/f001.webp… (ver README). impact = parte del recorrido donde cae el golpe. Si falla, 3D y después la foto (placeholder).
+export const ESCENA = { mode: 'frames', frames: 121, impact: .15, ready: true, placeholder: 'img/reel-2026-10-06.webp' };
 
 export const HOURS = {
   rows: [['Lunes a viernes', '7:00 a 22:00'], ['Sábados', '8:00 a 14:00'], ['Domingos y festivos', PENDIENTE]],

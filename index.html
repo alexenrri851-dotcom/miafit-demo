@@ -65,7 +65,7 @@ html.loading{ overflow: hidden; }
   <!-- 1. Portada: escena del saco. El scroll recorre los fotogramas; los textos entran en tres tramos. -->
   <section class="escena st-1" id="inicio" data-scene="0" aria-labelledby="h-hero">
     <div class="esc-stick">
-      <div class="esc-world"><canvas id="esc-canvas" aria-hidden="true"></canvas></div>
+      <div class="esc-world"><canvas id="esc-canvas" aria-hidden="true"></canvas><canvas id="esc-gl" aria-hidden="true" hidden></canvas></div>
       <div class="esc-vig" aria-hidden="true"></div>
       <div class="esc-sweep" aria-hidden="true"></div><div class="esc-flash" aria-hidden="true"></div>
       <div class="esc-top">
@@ -79,7 +79,6 @@ html.loading{ overflow: hidden; }
           <a class="btn btn-line" href="tel:+34961851994" data-tel>Llamar</a>
         </div>
       </div>
-      <span class="esc-tag" hidden>Escena provisional</span>
     </div>
   </section>
 
