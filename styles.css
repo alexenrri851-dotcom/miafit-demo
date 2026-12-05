@@ -347,12 +347,6 @@ label{ font-size: .875rem; font-weight: 600; }
 }
 @media (prefers-reduced-motion: reduce){ .bounce{ animation: none; } .bar i{ transition: none; } }
 
-/* Botón de movimiento: icono en la cabecera */
-.motion-ico{ width: 44px; height: 44px; flex: none; display: inline-grid; place-items: center; border-radius: 50%; border: 1px solid var(--paper-line); background: transparent; color: var(--fg); cursor: pointer; transition: transform 140ms var(--ease-out), background-color 160ms ease; }
-.motion-ico:active{ transform: scale(.94); }
-.motion-ico .i-play, .motion-ico[aria-pressed="true"] .i-pause{ display: none; } .motion-ico[aria-pressed="true"] .i-play{ display: block; }
-@media (hover: hover) and (pointer: fine){ .motion-ico:hover{ background: rgba(243,239,232,.08); } }
-.p-head .motion-ico{ margin-left: auto; } .p-head .motion-ico + .p-back{ margin-left: 0; }
 /* Marcos de foto pendiente: pequeños, con nombre */
 .ph{ aspect-ratio: auto; min-height: 150px; gap: 14px; align-items: flex-start; padding: 16px; background: repeating-linear-gradient(135deg, rgba(243,239,232,.045) 0 1px, transparent 1px 7px), var(--board); }
 .ph b{ font: 800 .8125rem/1 var(--font-d); color: var(--muted); }

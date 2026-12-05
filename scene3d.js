@@ -142,6 +142,7 @@ export function startScene({ canvas, fallback, paused, onStep = () => {} }) {
       function frame(now) {
         raf = 0; const dt = Math.min(.05, (now - last) / 1000); last = now;
         if (!(ctl.active && !document.hidden)) return;                                    // pestaña oculta o vista de portal: no se pinta
+        if (document.body.classList.contains('in-escena')) return;                       // la escena del saco tapa el disco: no se pinta
         const still = ctl.paused;
         ctl.s = still ? ctl.target : lerp(ctl.s, ctl.target, 1 - Math.exp(-dt * 7)); if (Math.abs(ctl.s - ctl.target) < .0005) ctl.s = ctl.target;
         const m = mobile(), p = blend(ctl.s, m), halfH = 7 * Math.tan(16 * Math.PI / 180), halfW = halfH * cam.aspect, g = p.g;

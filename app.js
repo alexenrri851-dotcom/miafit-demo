@@ -1,10 +1,12 @@
 /* MIA FIT · demo. Enrutado por hash, vistas públicas, revelados, parallax y barra móvil. */
 import * as C from './config.js';
 import { startScene } from './scene3d.js';
+import { startEscena } from './escena.js';
+import { esc, applyWa, hasSession, pricesHtml } from './shared.js';
+import { renderFamilies, renderRibbon, renderKids, renderZones, renderGallery, renderLocation, renderWizard } from './secciones.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 document.documentElement.classList.add('js');
 const mqReduce = matchMedia('(prefers-reduced-motion: reduce)');
 export const toast = (() => { let t; window.__miaToastOff = () => { clearTimeout(t); $('#toast').classList.remove('on'); }; return msg => { const el = $('#toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(t); t = setTimeout(() => el.classList.remove('on'), 3000); }; })();
@@ -25,30 +27,18 @@ function fillCfg() {
   $$('[data-hours-line]').forEach(a => { a.textContent = 'L-V 7:00 a 22:00 · Sábados 8:00 a 14:00 (pendiente de confirmar)'; });
   const dl = C.HOURS.rows.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
   $('#open-hours').innerHTML = dl; $('#mini-hours').innerHTML = C.HOURS.rows.slice(0, 2).map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
-  const wa = C.WHATSAPP.enabled ? 'https://wa.me/' + String(C.WHATSAPP.number).replace(/\D/g, '') + '?text=' + encodeURIComponent(C.WHATSAPP.text) : null;
-  ['#wa-hero', '#wa-contact'].forEach(id => { const a = $(id); if (wa) { a.href = wa; a.hidden = false; } else a.hidden = true; });
+  fillWa();
+}
+
+function fillWa() {
+  $$('[data-wa]').forEach(applyWa);
+  const w = $('#tabbar [data-wa]'), off = w.hasAttribute('data-wa-off');
+  w.classList.toggle('is-main', !off); $('[data-tab-call]').classList.toggle('is-main', off);
 }
 
 /* ---------- vistas ---------- */
+function renderPrices() { $('#prices').innerHTML = pricesHtml(); }
 const tagFor = c => (c === 'Boxeo Kids' || c === 'MMA Kids' || c === 'Dance Style Kids') ? C.AGES.kids : c === 'Boxeo Junior' ? C.AGES.junior : '';
-function renderFamilies() {
-  $('#fam-list').innerHTML = C.FAMILIES.map(f => `<article class="fam rv"><div class="fam-name"><h3>${esc(f.name)}</h3><p>${esc(f.line)}</p>${f.id === 'junior' ? `<span class="age">Kids ${esc(C.AGES.kids.toLowerCase())} · Junior ${esc(C.AGES.junior.toLowerCase())}</span>` : ''}</div>
-    <dl>${f.members.map(m => `<div><dt>${esc(m)}${tagFor(m) ? `<span class="tag">${esc(tagFor(m))}</span>` : ''}</dt><dd>${esc(C.DISCIPLINES[m])}</dd></div>`).join('')}</dl></article>`).join('');
-}
-function renderGear() {
-  let n = 0;
-  $('#gear').innerHTML = C.GEAR.map(g => g.photo
-    ? `<figure class="gear-item rv"><div class="frame"><div class="px"><img src="${g.photo}" width="360" height="640" loading="lazy" alt="${esc(g.alt)}"></div></div><figcaption><strong>${esc(g.name)}</strong><span>${esc(g.text)}</span></figcaption></figure>`
-    : `<figure class="gear-item rv"><div class="ph" role="img" aria-label="${esc(g.name)}: foto pendiente de MIA FIT"><b>${String(++n).padStart(2, '0')}</b><em>${esc(g.name)}</em><span>Foto pendiente · MIA FIT</span></div></figure>`).join('');
-  $('#slots').innerHTML = Array.from({ length: C.GALLERY_SLOTS }, (_, i) => `<div class="ph rv" role="img" aria-label="Foto de la galería pendiente de MIA FIT"><b>${String(C.GEAR.filter(g => !g.photo).length + i + 1).padStart(2, '0')}</b><em>Galería</em><span>Foto pendiente · MIA FIT</span></div>`).join('');
-}
-function renderPrices() {
-  const T = C.TARIFAS, row = (a, b, f, cls = '') => `<div class="pr ${cls}"><span>${esc(a)}</span><b>${esc(b)}${f ? `<sup>${esc(f)}</sup>` : ''}</b></div>`;
-  const grp = (name, rows, foot) => `<div class="pg"><h3>${esc(name)}${foot ? `<sup> ${esc(foot)}</sup>` : ''}</h3>${rows.map(r => row(r[0], r[1])).join('')}</div>`;
-  $('#prices').innerHTML = `<div class="price-col rv">${T.gym.map(g => grp(g.name, g.rows, g.foot)).join('')}</div>
-    <div class="price-col rv"><div class="pg"><h3>Boxeo y MMA</h3>${T.disciplinas.map(d => row(d.name, d.price, d.foot)).join('')}</div>${grp(T.kids.name, T.kids.rows)}${grp('Servicios premium', T.premium)}</div>
-    <div class="pnotes">${T.notes.map(n => `<p>${esc(n)}</p>`).join('')}</div>`;
-}
 
 /* Horarios: tabla en escritorio, días + lista en móvil, filtro por familia */
 const state = { fam: 'todas', day: 'L' };
@@ -76,15 +66,14 @@ function bindSchedule() {
 }
 
 /* ---------- movimiento: revelados, máscaras, parallax ---------- */
-let motionOff = false;
+let motionOff = false, setMotion = () => {}, escenaCtl = null;
 function motionState() { return motionOff || mqReduce.matches; }
 function setupReveal() {
   $$('.sec-head h2, .loc-text h2').forEach(h => { if (!h.querySelector('.mk')) { h.innerHTML = `<span class="mk"><span>${h.innerHTML}</span></span>`; } });
   $$('.sec-head p, .premium, .board .contact-grid, .community > *, .loc > *, .week-wrap, .filters, .open-hours, .legend, .prices > *').forEach(e => e.classList.add('rv'));
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px', threshold: .08 });
-  $$('.rv, .mk').forEach(e => { if (!e.closest('.hero')) { e.style.transitionDelay = ''; io.observe(e); } });
-  $$('.fam-list .rv, .gear .rv, .slots .rv').forEach((e, i) => { e.style.transitionDelay = (i % 4) * 70 + 'ms'; });
-  $$('.hero-in > *').forEach((e, i) => { e.classList.add('rv'); e.style.transitionDelay = (i * 90) + 'ms'; });   // la portada entra al abrir la entrada
+  $$('.rv, .mk').forEach(e => { if (!e.closest('.escena')) { e.style.transitionDelay = ''; io.observe(e); } });
+  $$('.fam-list .rv, .slots .rv').forEach((e, i) => { e.style.transitionDelay = (i % 4) * 70 + 'ms'; });
 }
 let pxTick = false;
 function parallax() {
@@ -95,9 +84,8 @@ function parallax() {
   });
 }
 function updateActiveNav() {
-  const ids = ['inicio', 'entrenamientos', 'equipamiento', 'horarios', 'gimnasio', 'contacto'], y = innerHeight * .4; let cur = ids[0];
+  const ids = ['inicio', 'entrenamientos', 'equipamiento', 'horarios', 'tarifas', 'gimnasio', 'contacto'], y = innerHeight * .4; let cur = ids[0];
   for (const id of ids) { const el = document.getElementById(id); if (el && el.getBoundingClientRect().top < y) cur = id; }
-  if (document.getElementById('tarifas').getBoundingClientRect().top < y && document.getElementById('gimnasio').getBoundingClientRect().top > y) cur = 'horarios';
   if (document.getElementById('ubicacion').getBoundingClientRect().top < y) cur = 'contacto';
   $$('#main-nav a[href^="#"]').forEach(a => { if (a.getAttribute('href') === '#' + cur) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
 }
@@ -125,23 +113,31 @@ async function route() {
   if (app) {
     $('#top').hidden = true;
     portalMod = portalMod || await import('./portal.js');
-    portalMod.render($('#vista-app'), h, { toast, motionState, esc }); window.__miaSyncMotion && window.__miaSyncMotion();
+    portalMod.render($('#vista-app'), h, { toast, motionState, esc, setMotion }); window.__miaSyncMotion && window.__miaSyncMotion();
     window.scrollTo(0, 0);
   } else {
     $('#top').hidden = false; document.title = 'MIA FIT · Gimnasio de boxeo, MMA y musculación en Tavernes Blanques · demo';
     if (lastView === 'app') { const el = document.getElementById(h.slice(1)); requestAnimationFrame(() => el ? el.scrollIntoView() : window.scrollTo(0, 0)); }
   }
-  lastView = app ? 'app' : 'publico';
+  lastView = app ? 'app' : 'publico'; syncUser();
+  if (app) document.body.classList.toggle('in-escena', false);
 }
+function syncUser() { const b = $('#user-btn'); if (b) b.href = hasSession() ? '#portal/resumen' : '#acceso'; }
 
 /* ---------- arranque ---------- */
 let scene = null;
 function init() {
-  fillCfg(); renderFamilies(); renderGear(); renderPrices(); renderSchedule(); bindSchedule(); bindForm(); setupReveal();
+  fillCfg(); renderFamilies(); renderRibbon(); renderKids(); renderZones(); renderGallery(); renderLocation(); renderWizard(); fillWa(); renderPrices(); renderSchedule(); bindSchedule(); bindForm(); setupReveal();
   motionOff = localStorage.getItem('miafit.motion') === 'off';
-  const applyMotion = () => { document.body.classList.toggle('motion-off', motionOff); $$('[data-motion]').forEach(b => { const l = motionOff ? 'Reanudar movimiento' : 'Pausar movimiento'; b.setAttribute('aria-pressed', String(motionOff)); b.setAttribute('aria-label', l); b.title = l; }); scene && scene.setPaused(motionState()); parallax(); };
+  const applyMotion = () => { document.body.classList.toggle('motion-off', motionState()); $$('[data-motion]').forEach(b => { b.setAttribute('aria-pressed', String(motionState())); const st = b.querySelector('.mv-state'); if (st) st.textContent = motionState() ? ' · activado' : ''; }); scene && scene.setPaused(motionState()); parallax(); escenaCtl && escenaCtl.refresh(); };
+  setMotion = v => { motionOff = !!v; localStorage.setItem('miafit.motion', motionOff ? 'off' : 'on'); applyMotion(); };
   window.__miaSyncMotion = applyMotion;
-  document.addEventListener('click', e => { if (!e.target.closest('[data-motion]')) return; motionOff = !motionOff; localStorage.setItem('miafit.motion', motionOff ? 'off' : 'on'); applyMotion(); });
+  const waMsg = () => toast('El número de WhatsApp está pendiente de configurar. De momento, llama o escribe por Instagram.');
+  document.addEventListener('click', e => {
+    if (e.target.closest('[data-motion]')) { setMotion(!motionOff); return; }
+    if (e.target.closest('[data-wa-off]')) { e.preventDefault(); waMsg(); }
+  });
+  document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('[data-wa-off]')) { e.preventDefault(); waMsg(); } });
   mqReduce.addEventListener('change', applyMotion);
   window.__miaMotion = () => motionState();
   $('#menu-btn').addEventListener('click', () => { const o = $('#main-nav').classList.toggle('open'); $('#menu-btn').setAttribute('aria-expanded', String(o)); });
@@ -149,21 +145,22 @@ function init() {
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('#main-nav').classList.remove('open'); $('#menu-btn').setAttribute('aria-expanded', 'false'); } });
   addEventListener('scroll', () => { parallax(); updateActiveNav(); }, { passive: true });
   addEventListener('resize', parallax);
+  escenaCtl = startEscena({ section: $('#inicio'), onProgress: (n, t) => { const m = $('#in-msg'); if (m) m.textContent = `Cargando la escena ${n}/${t}`; }, isStill: motionState });
   scene = startScene({ canvas: $('#scene'), fallback: $('#ring-css'), paused: motionState(), onStep: n => mark(n) });
   applyMotion();
   intro();
-  addEventListener('hashchange', route); route(); updateActiveNav(); parallax();
+  addEventListener('hashchange', route); addEventListener('storage', syncUser); route(); updateActiveNav(); parallax();
 }
 
 /* ---------- pantalla de entrada: la web no se muestra hasta que todo está cargado ---------- */
-const T0 = performance.now(), debug = /[?&]debug\b/.test(location.search), MSG = { fonts: 'Cargando tipografías', images: 'Preparando las fotos', three: 'Cargando el 3D', scene: 'Montando el disco', compiled: 'Calentando las escenas', stable: 'Listo' };
+const T0 = performance.now(), debug = /[?&]debug\b/.test(location.search), MSG = { fonts: 'Cargando tipografías', images: 'Preparando las fotos', three: 'Cargando el 3D', scene: 'Montando el disco', compiled: 'Calentando las escenas', escena: 'Cargando la escena del saco', stable: 'Listo' };
 window.__miaMarks = {};
 function mark(n) {
   if (window.__miaMarks[n]) return; window.__miaMarks[n] = Math.round(performance.now() - T0);
   if (debug) console.log(`[miafit] ${n} ${window.__miaMarks[n]} ms`);
   const done = Object.keys(window.__miaMarks).filter(k => MSG[k] && k !== 'open').length, bar = document.getElementById('in-bar'), msg = document.getElementById('in-msg');
-  if (bar) bar.style.strokeDashoffset = String(389.6 * (1 - done / 6));
-  const next = ['fonts', 'images', 'three', 'scene', 'compiled', 'stable'].find(k => !window.__miaMarks[k]); if (msg) msg.textContent = MSG[next || 'stable'];
+  if (bar) bar.style.strokeDashoffset = String(389.6 * (1 - done / 7));
+  const next = ['fonts', 'images', 'three', 'scene', 'compiled', 'escena', 'stable'].find(k => !window.__miaMarks[k]); if (msg) msg.textContent = MSG[next || 'stable'];
 }
 const within = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms))]);
 async function intro() {
@@ -175,13 +172,13 @@ async function intro() {
     const imgs = $$('img'); imgs.forEach(i => { i.loading = 'eager'; });                      // también las que están fuera de pantalla
     await Promise.all(imgs.map(i => i.decode().catch(() => {}))); mark('images');
   })();
-  await within(Promise.all([fonts, images, scene.ready]), 20500);
+  const esce = escenaCtl.ready.then(() => mark('escena'));
+  await within(Promise.all([fonts, images, scene.ready, esce]), 20500);
   const raf = () => new Promise(r => requestAnimationFrame(r)); await raf(); await raf(); mark('stable');
   window.__miaOpened = true; mark('open');
   const el = document.getElementById('intro'), go = () => {
     window.__miaUnlock && window.__miaUnlock(); el && el.remove();
     document.body.tabIndex = -1; document.body.focus({ preventScroll: true }); document.body.removeAttribute('tabindex');
-    $$('.hero-in > *').forEach(e => e.classList.add('in'));
     const h = location.hash.slice(1), t = h && document.getElementById(h); if (t && !h.startsWith('acceso') && !h.startsWith('portal')) t.scrollIntoView(); else window.scrollTo(0, 0);
   };
   if (mqReduce.matches || !el) { go(); return; }

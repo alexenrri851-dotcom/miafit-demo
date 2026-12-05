@@ -16,8 +16,13 @@ export const CONTACT = {
   email: PENDIENTE,
 };
 
-// La lógica existe; el botón queda oculto hasta que el cliente confirme el número.
-export const WHATSAPP = { enabled: false, number: PENDIENTE, text: 'Hola, quiero información de MIA FIT.' };
+// PENDIENTE: número de WhatsApp de MIA FIT (formato 34XXXXXXXXX)
+// Un solo sitio para toda la web. Con el número vacío no se crea ningún enlace falso: el botón sale desactivado.
+export const WHATSAPP = { number: '', message: 'Hola, quería información sobre MIA FIT y la primera clase.' };
+
+// Escena del saco de la portada (fotogramas por scroll). Mientras ready sea false se usa una imagen provisional.
+// Al tener los fotogramas (ver README): ponlos en img/escena/desktop y img/escena/mobile, pon frames y ready: true.
+export const ESCENA = { frames: 0, desktopW: 1600, mobileW: 828, ready: false, placeholder: 'img/reel-2026-10-06.webp' };
 
 export const HOURS = {
   rows: [['Lunes a viernes', '7:00 a 22:00'], ['Sábados', '8:00 a 14:00'], ['Domingos y festivos', PENDIENTE]],
@@ -49,7 +54,6 @@ export const FAMILIES = [
   { id: 'combate', name: 'Boxeo y MMA', line: 'Técnica de golpeo y de suelo, con el ring de la sala.', members: ['Boxeo', 'MMA', 'Close Combat'] },
   { id: 'junior', name: 'Junior y kids', line: 'Clases por edades: kids de 4 a 12 años y junior de 12 a 18.', members: ['Boxeo Kids', 'MMA Kids', 'Dance Style Kids', 'Boxeo Junior'] },
 ];
-// Descripciones de disciplinas.
 export const DISCIPLINES = {
   'Fit-Muscle': 'Sesión guiada de pesas y trabajo muscular.',
   'Mantenimiento': 'Sesión suave para moverte con regularidad.',
@@ -89,28 +93,34 @@ export const SCHEDULE = [
   { t: '20:15-21:15', d: { M: ['Team Running'], J: ['Team Running'] } },
 ];
 
-// Equipamiento: solo lo que se ve en las fotos reales. Lo demás son huecos de foto pendiente.
-export const GEAR = [
-  { id: 'ring', name: 'Ring de boxeo', text: 'Un ring en la propia sala, con suelo de tatami alrededor.', photo: 'img/reel-2026-10-06.webp', alt: 'Un chico boxea con vendas rojas junto al ring de la sala de MIA FIT.' },
-  { id: 'cardio', name: 'Zona cardio', text: 'Bicicleta de aire junto al ring.', photo: 'img/reel-2026-10-08.webp', alt: 'Un socio entrena en una bicicleta de aire, con el ring y fotos enmarcadas al fondo.' },
-  { id: 'sala', name: 'Sala de musculación', text: PENDIENTE + ': fotos y descripción.', photo: null },
-  { id: 'sacos', name: 'Sacos de boxeo', text: PENDIENTE + ': fotos y descripción.', photo: null },
+// Equipamiento: solo zonas que SE VEN en las fotos (sin marcas, modelos ni cantidades). Fuentes en img/FUENTES.md.
+const ph = (src, w, h, alt) => ({ src: 'img/' + src + '.webp', w, h, alt });
+export const ZONAS = [
+  { id: 'musculacion', name: 'Sala de musculación', text: 'Máquinas de placas y de discos, en una sala amplia con suelo de parqué y de goma.',
+    photos: [ph('sala-maquina-placas', 720, 1280, 'Máquinas guiadas de placas en la sala de musculación de MIA FIT.'), ph('sala-maquinas-discos', 720, 1280, 'Máquinas de discos con respaldos y asideros en la sala de musculación.'), ph('sala-fila-maquinas', 720, 1280, 'Fila de máquinas de musculación junto a un banco, sin nadie entrenando.'), ph('sala-maquinas-parquet', 720, 1280, 'Máquinas de placas y bicicletas estáticas sobre suelo de parqué.')] },
+  { id: 'libre', name: 'Peso libre', text: 'Mancuernas, bancos, racks y discos para el trabajo de fuerza con peso libre.',
+    photos: [ph('sala-mancuernas', 1200, 1698, 'Estante de mancuernas y bancos en la zona de peso libre.'), ph('sala-bancos', 720, 1280, 'Fila de bancos ajustables sobre suelo de goma.'), ph('sala-racks', 720, 1280, 'Rack con discos y poleas en la zona de peso libre.'), ph('sala-discos', 720, 1280, 'Barra, discos y estructura de rack en primer plano.')] },
+  { id: 'funcional', name: 'Funcional y cross training', text: 'Una estructura amarilla y negra con barras y anillas, sobre suelo de goma.',
+    photos: [ph('zona-funcional', 1080, 1080, 'Estructura de funcional y cross training, amarilla y negra.'), ph('sala-funcional', 720, 1280, 'Estructura de funcional con discos apilados a un lado.')] },
+  { id: 'cardio', name: 'Cardio y spinning', text: 'Bicicletas de spinning en la propia sala, junto a las máquinas.',
+    photos: [ph('sala-spinning', 720, 1280, 'Bicicletas de spinning en primer plano y máquinas al fondo.')] },
+  { id: 'ring', name: 'Ring y boxeo', text: 'Un ring en la propia sala, con suelo de tatami alrededor.',
+    photos: [ph('reel-2026-10-06', 361, 640, 'Un chico boxea con vendas rojas junto al ring de la sala de MIA FIT.'), ph('reel-2026-10-08', 360, 640, 'Bicicleta de aire junto al ring, con fotos enmarcadas al fondo.')] },
 ];
-export const GALLERY_SLOTS = 3;
+// Galería de «El gimnasio» y fachada de «Cómo llegar»
+export const GALERIA = [ph('fachada', 1600, 720, 'Fachada de MIA FIT con el rótulo y la puerta de entrada.'), ph('sala-sala-amplia', 720, 1280, 'La sala amplia de MIA FIT, con mancuernas al fondo y luz cálida.')];
+export const CERCA = ['Alboraya', 'Almàssera', 'Orriols', 'Torrefiel'];     // zonas cercanas (geografía pública)
 
 export const FORM_DEMO_NOTE = 'Demo: este formulario no envía nada.';
 
 // --- Acceso y portal (SOLO DEMOSTRACIÓN) ---
 export const DEMO_USER = { email: 'socio.demo@miafit.example', password: 'MIAFIT-Demo-2026!', name: 'Socio Demo' };
 export const PLAN_DEMO = { name: 'Gym + clases', since: 'Alta de ejemplo', renewal: 'Renovación ficticia: 1 de enero', price: '35 €/mes (tarifa publicada)' };
-export const ROUTINES = [
-  { id: 'r1', name: 'Rutina A · parte superior', items: [['Press de banca', '4 × 8'], ['Remo con mancuerna', '4 × 10'], ['Press militar', '3 × 10']] },
-  { id: 'r2', name: 'Rutina B · parte inferior', items: [['Sentadilla', '4 × 8'], ['Peso muerto rumano', '3 × 10'], ['Zancadas', '3 × 12']] },
-  { id: 'r3', name: 'Rutina C · cuerpo completo', items: [['Dominadas asistidas', '3 × 8'], ['Fondos', '3 × 10'], ['Plancha', '3 × 40 s']] },
-];
+// Rutina de ejemplo: claves de EJERCICIOS (ver más abajo). «Restaurar ejemplo» vuelve a esta.
+export const ROUTINE_EXAMPLE = { id: 'ejemplo', name: 'Rutina de ejemplo', items: [['sentadilla', '3 × 10'], ['press_banca', '3 × 10'], ['remo_mancuerna', '3 × 12'], ['press_militar', '3 × 10'], ['plancha', '3 × 40 s']] };
 export const ROUTINE_NOTE = 'Rutinas de ejemplo, editables. No sustituyen la indicación de un monitor.';
+export const EJERCICIOS_AVISO = 'Ejemplos orientativos. Consulta la técnica con un entrenador. No es consejo médico ni un plan personalizado.';
 export const ACCESS_TEXT = 'Hoy se entra con la tarjeta física. El acceso con el móvil dependerá del lector y del proveedor que tenga el gimnasio; por ejemplo, Google Wallet o HID Mobile Access necesitan un lector compatible y el alta del proveedor.';
-// Preguntas frecuentes de demostración.
 export const FAQ = [
   { p: '¿Cómo veo los horarios?', r: 'En «Horarios y clases» tienes la parrilla por días. El horario de apertura y la temporada se confirman en recepción.' },
   { p: '¿Cómo me apunto a una clase?', r: 'En esta demo pulsas «Reservar plaza» y se muestra una confirmación local. Hoy las reservas reales van por Instagram, teléfono o recepción.' },
@@ -118,4 +128,12 @@ export const FAQ = [
   { p: '¿Cómo entro al gimnasio?', r: 'Hoy se entra con la tarjeta física. El acceso con el móvil depende de lo que decida el gimnasio.' },
   { p: '¿Cómo cambio mis datos?', r: 'En «Perfil». En esta demo los datos son de ejemplo y se quedan en este navegador.' },
   { p: '¿Cómo contacto con el gimnasio?', r: 'Llamando al ' + CONTACT.phoneText + ', por mensaje privado en Instagram o en recepción.' },
+];
+
+// «Antes de venir»: solo datos ya confirmados en esta web; nada de políticas inventadas.
+export const ANTES = [
+  { p: '¿Cómo se reserva?', r: BOOKING_TODAY },
+  { p: '¿Cuándo abren?', r: 'Lunes a viernes de 7:00 a 22:00 y sábados de 8:00 a 14:00, según el cartel de septiembre de 2026. Domingos y festivos: pendiente de confirmar.' },
+  { p: '¿Hay clases para niños y jóvenes?', r: 'Sí: kids de 4 a 12 años (Boxeo, MMA y Dance Style) y Boxeo Junior de 12 a 18 años. Mira los días en el horario.' },
+  { p: '¿Cuánto cuesta?', r: 'Las tarifas publicadas están en esta web. Confirma las de la temporada actual con el gimnasio.' },
 ];
