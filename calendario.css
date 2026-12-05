@@ -1,0 +1,83 @@
+/* MIA FIT · «Mi calendario» del portal: estilo calendario del iPhone en negro, blanco y rojo */
+.cal{ --row: 56px; display: grid; gap: 12px; }
+.cal-top{ display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.cal-mes{ margin: 0; font: 900 clamp(1.375rem, 6.5vw, 2.25rem)/1 var(--font-d); }
+.cal-nav{ display: flex; align-items: center; gap: 4px; }
+.cal-today{ min-height: 44px; padding: 0 14px; border-radius: 22px; border: 0; background: transparent; color: var(--red-text); font: 600 1rem var(--font-b, inherit); cursor: pointer; }
+.cal-arr{ width: 44px; height: 44px; border-radius: 50%; border: 0; background: transparent; color: var(--red-text); font-size: 1.75rem; line-height: 1; cursor: pointer; transition: background-color 160ms ease, transform 140ms var(--ease-out); }
+.cal-arr:active, .cal-today:active{ transform: scale(.94); }
+@media (hover: hover){ .cal-arr:hover, .cal-today:hover{ background: rgba(243,239,232,.08); } }
+
+/* Tira de la semana: letra, número en círculo, punto si hay clases */
+.cal-strip{ display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; padding: 6px 0 8px; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 3; background: var(--ink); }
+.cal-d{ display: grid; justify-items: center; gap: 4px; padding: 4px 0; min-height: 64px; border: 0; background: transparent; color: var(--fg); cursor: pointer; font: inherit; }
+.cal-d .l{ font-size: .6875rem; font-weight: 600; color: var(--muted); letter-spacing: .04em; }
+.cal-d .n{ width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-size: 1.125rem; font-weight: 600; transition: background-color 180ms ease, color 180ms ease, transform 160ms var(--ease-out); }
+.cal-d.hoy .n{ color: var(--red-text); }
+.cal-d.on .n{ background: var(--paper); color: var(--ink); }
+.cal-d.on.hoy .n{ background: var(--red); color: #fff; }
+.cal-d:active .n{ transform: scale(.92); }
+.cal-d .dot{ width: 5px; height: 5px; border-radius: 50%; background: var(--muted); }
+.cal-d .dot.no{ visibility: hidden; }
+.cal-d:focus-visible{ outline: none; } .cal-d:focus-visible .n{ outline: 3px solid var(--paper); outline-offset: 2px; }
+.cal-sum{ margin: 0; color: var(--muted); font-size: .9375rem; }
+.cal-sum strong{ color: var(--fg); font-weight: 600; }
+
+/* Agenda: horas a la izquierda, columnas con eventos */
+.cal-grid{ position: relative; display: grid; grid-template-columns: 52px 1fr; max-height: max(300px, calc(100svh - 430px - env(safe-area-inset-bottom, 0px))); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; border-radius: 14px; background: #0f0f0f; border: 1px solid var(--line); scrollbar-width: thin; }
+.cal-grid:focus-visible{ outline: 3px solid var(--paper); outline-offset: 2px; }
+.cal-hours{ position: relative; margin-top: 10px; }
+.cal-h{ position: absolute; left: 0; right: 0; height: 0; }
+.cal-h span{ position: absolute; right: 8px; top: -8px; font-size: .6875rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cal-cols{ display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin-top: 10px; background-image: repeating-linear-gradient(to bottom, var(--line) 0 1px, transparent 1px var(--row)); background-size: 100% var(--row); }
+.cal-col{ position: relative; min-width: 0; }
+.cal-col + .cal-col{ border-left: 1px solid var(--line); }
+.cal-body{ position: relative; }
+.cal-ev{ position: absolute; left: 4px; right: 6px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 5px 8px 5px 10px; border: 0; border-radius: 8px; text-align: left; color: var(--fg); font: inherit; cursor: pointer; overflow: hidden; background: rgba(224,38,44,.22); box-shadow: inset 3px 0 0 var(--red); transition: transform 160ms var(--ease-out), background-color 160ms ease; }
+.cal-ev[data-f="musculacion"]{ background: rgba(243,239,232,.16); box-shadow: inset 3px 0 0 var(--paper); }
+.cal-ev[data-f="dirigidas"]{ background: rgba(166,162,155,.2); box-shadow: inset 3px 0 0 #a6a29b; }
+.cal-ev[data-f="junior"]{ background: rgba(255,84,89,.14); box-shadow: inset 3px 0 0 var(--red-text); }
+.cal-ev strong{ font-size: .875rem; line-height: 1.2; }
+.cal-ev span{ font-size: .75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cal-ev:active{ transform: scale(.98); }
+@media (hover: hover){ .cal-ev:hover{ background-color: rgba(224,38,44,.32); } }
+.cal-ev:focus-visible{ outline: 3px solid var(--paper); outline-offset: 1px; }
+.cal-now{ position: absolute; left: -4px; right: 0; height: 2px; background: var(--red); z-index: 2; pointer-events: none; }
+.cal-now i{ position: absolute; left: -4px; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--red); }
+.cal-empty{ margin: -4px 0 0; color: var(--muted); font-size: .9375rem; }
+.cal-empty a{ color: var(--red-text); font-weight: 600; }
+.cal-ch{ position: sticky; top: 0; z-index: 2; margin: -10px 0 0; padding: 8px 6px; background: #0f0f0f; border-bottom: 1px solid var(--line); text-align: center; font-weight: 600; font-size: .875rem; }
+.cal-ch span{ color: var(--muted); font-weight: 600; margin-right: 2px; }
+.cal-ch.hoy{ color: var(--red-text); }
+.cal-grid.week .cal-ev strong{ font-size: .8125rem; }
+
+/* Cambio de día o semana: entra desde el lado, como en el iPhone */
+.cal-cols.in-r{ animation: cal-r 260ms var(--ease-out); }
+.cal-cols.in-l{ animation: cal-l 260ms var(--ease-out); }
+@keyframes cal-r{ from{ opacity: .3; transform: translate3d(24px, 0, 0); } }
+@keyframes cal-l{ from{ opacity: .3; transform: translate3d(-24px, 0, 0); } }
+
+.cal-demo{ display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 14px 16px; border: 1px dashed var(--paper-line); border-radius: 14px; }
+.cal-demo p{ margin: 0; }
+.cal-note{ font-size: .8125rem; margin: 0; }
+
+/* Hoja con el detalle de la reserva (abajo en el móvil, centrada en el ordenador) */
+.cal-sheet{ border: 0; padding: 0; background: transparent; color: var(--fg); max-width: none; width: 100%; margin: auto auto 0; }
+.cal-sheet::backdrop{ background: rgba(0,0,0,.55); }
+.cs-in{ position: relative; margin: 0 8px calc(8px + env(safe-area-inset-bottom, 0px)); padding: 22px 20px 18px 26px; border-radius: 20px; background: #1a1a1a; border: 1px solid var(--line); display: grid; gap: 8px; animation: cs-up 280ms var(--ease-out); }
+.cs-bar{ position: absolute; left: 12px; top: 22px; bottom: 22px; width: 4px; border-radius: 2px; background: var(--red); }
+.cs-bar[data-f="musculacion"]{ background: var(--paper); } .cs-bar[data-f="dirigidas"]{ background: #a6a29b; }
+.cs-in h3{ margin: 0; font: 900 1.375rem/1.1 var(--font-d); text-transform: uppercase; }
+.cs-in p{ margin: 0; } .cs-in p:first-of-type::first-letter{ text-transform: uppercase; }
+.cs-act{ display: flex; gap: 10px; justify-content: flex-end; margin-top: 8px; }
+@keyframes cs-up{ from{ transform: translate3d(0, 40px, 0); opacity: 0; } }
+@media (min-width: 900px){ .cal-sheet{ width: 420px; margin: auto; } .cs-in{ margin: 0; } .cal-grid{ max-height: min(70vh, 760px); } }
+
+@media (prefers-reduced-motion: reduce){ .cal-cols.in-r, .cal-cols.in-l, .cs-in{ animation: none; } }
+body.motion-off .cal-cols.in-r, body.motion-off .cal-cols.in-l, body.motion-off .cs-in{ animation: none; }
+/* En la semana, la cabecera de cada día ocupa 36 px: las horas y las líneas bajan lo mismo */
+.cal-grid.week .cal-ch{ height: 36px; box-sizing: border-box; }
+.cal-grid.week .cal-hours{ margin-top: 36px; }
+.cal-grid.week .cal-cols{ background-position: 0 26px; }
+/* En el ordenador la semana ya lleva su cabecera por día: la tira del móvil sobra */
+@media (min-width: 900px){ .cal-strip{ display: none; } }

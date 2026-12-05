@@ -5,6 +5,7 @@ import * as C from './config.js';
 import { EJERCICIOS, GRUPOS, porId, figura } from './ejercicios.js';
 import { waHtml, pricesHtml } from './shared.js';
 import { mountAssistant } from './asistente.js';
+import { viewCalendario } from './calendario.js';
 
 const SKEY = 'miafit.demo.session', NS = 'miafit.demo.';
 const $ = (s, r = document) => r.querySelector(s);
@@ -14,10 +15,10 @@ const set = (k, v) => { try { localStorage.setItem(NS + k, JSON.stringify(v)); }
 const session = () => { try { const s = JSON.parse(sessionStorage.getItem(SKEY)); return s && s.demo === true ? s : null; } catch { return null; } };
 
 /* Primero lo que se busca a primera vista: entrenamiento, horario, tarifas y contacto. Lo demás, aparte (en el móvil, bajo «Más»). */
-const MAIN = [['resumen', 'Resumen', 'Inicio'], ['entrenamiento', 'Mi entrenamiento', 'Entreno'], ['horarios', 'Horarios y clases', 'Horario'], ['tarifas', 'Tarifas', 'Tarifas'], ['contacto', 'Contacto', 'Contacto']];
-const MORE = [['membresia', 'Membresía', 'Plan'], ['acceso', 'Acceso al gimnasio', 'Acceso'], ['perfil', 'Perfil y preferencias', 'Perfil'], ['ayuda', 'Ayuda', 'Ayuda']];
+const MAIN = [['resumen', 'Resumen', 'Inicio'], ['entrenamiento', 'Mi entrenamiento', 'Entreno'], ['horarios', 'Horarios y clases', 'Horario'], ['calendario', 'Mi calendario', 'Agenda'], ['contacto', 'Contacto', 'Contacto']];
+const MORE = [['tarifas', 'Tarifas', 'Tarifas'], ['membresia', 'Membresía', 'Plan'], ['acceso', 'Acceso al gimnasio', 'Acceso'], ['perfil', 'Perfil y preferencias', 'Perfil'], ['ayuda', 'Ayuda', 'Ayuda']];
 const SECTIONS = [...MAIN, ...MORE, ['mas', 'Más opciones', 'Más']];
-const ICON = { resumen: 'M4 11l8-6 8 6v8H4z', horarios: 'M4 5h16v14H4zM4 10h16M9 5v14', entrenamiento: 'M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12', tarifas: 'M12 3v18M16 7.500c-1-1.200-2.500-1.800-4-1.800-2.200 0-4 1.200-4 3s1.800 2.500 4 3 4 1.200 4 3-1.800 3-4 3c-1.600 0-3.200-.7-4.200-2', contacto: 'M5 5h14v10H10l-5 4z', membresia: 'M3 7h18v10H3zM3 11h18', acceso: 'M5 4h10l4 4v12H5zM9 14h6', perfil: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 20c1-4 4-6 8-6s7 2 8 6', ayuda: 'M12 21a9 9 0 100-18 9 9 0 000 18zM9.500 9.500a2.500 2.500 0 114 2c-1 .8-1.500 1.200-1.500 2.500M12 17h.01', mas: 'M5 12h.01M12 12h.01M19 12h.01' };
+const ICON = { resumen: 'M4 11l8-6 8 6v8H4z', calendario: 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M8 14h3', horarios: 'M4 5h16v14H4zM4 10h16M9 5v14', entrenamiento: 'M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12', tarifas: 'M12 3v18M16 7.500c-1-1.200-2.500-1.800-4-1.800-2.200 0-4 1.200-4 3s1.800 2.500 4 3 4 1.200 4 3-1.800 3-4 3c-1.600 0-3.200-.7-4.200-2', contacto: 'M5 5h14v10H10l-5 4z', membresia: 'M3 7h18v10H3zM3 11h18', acceso: 'M5 4h10l4 4v12H5zM9 14h6', perfil: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 20c1-4 4-6 8-6s7 2 8 6', ayuda: 'M12 21a9 9 0 100-18 9 9 0 000 18zM9.500 9.500a2.500 2.500 0 114 2c-1 .8-1.500 1.200-1.500 2.500M12 17h.01', mas: 'M5 12h.01M12 12h.01M19 12h.01' };
 const ico = id => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON[id]}"/></svg>`;
 
 let ctx, root, esc, pendingSay = '';
@@ -129,7 +130,7 @@ function viewResumen() {
       <section class="card"><h2>Sesiones de la semana <span class="badge">Ejemplo</span></h2><p class="big">${n} de ${DAYKEYS.length}</p><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${DAYKEYS.length}" aria-valuenow="${n}" aria-label="Sesiones hechas esta semana"><i style="transform:scaleX(${n / DAYKEYS.length})"></i></div><p class="muted">Márcalas en «Mi entrenamiento».</p><a class="btn btn-line" href="#portal/entrenamiento">Ir a mi entrenamiento</a></section>
       <section class="card"><h2>Tu plan</h2><p class="big">${esc(C.PLAN_DEMO.name)}</p><p class="muted">${esc(C.PLAN_DEMO.renewal)}</p><a class="btn btn-line" href="#portal/membresia">Ver membresía</a></section>
     </div>
-    <div class="quick-links" aria-label="Accesos rápidos"><a class="chip" href="#portal/tarifas">Tarifas</a><a class="chip" href="#portal/contacto">Contacto</a><a class="chip" href="#portal/entrenamiento">Biblioteca de ejercicios</a></div>`);
+    <div class="quick-links" aria-label="Accesos rápidos"><a class="chip" href="#portal/calendario">Mi calendario</a><a class="chip" href="#portal/tarifas">Tarifas</a><a class="chip" href="#portal/contacto">Contacto</a><a class="chip" href="#portal/entrenamiento">Biblioteca de ejercicios</a></div>`);
 }
 
 function viewHorarios() {
@@ -142,7 +143,7 @@ function viewHorarios() {
     <div class="filters" role="group" aria-label="Filtrar por familia">${[['todas', 'Todas'], ...C.FAMILIES.map(f => [f.id, f.name])].map(([id, n]) => `<button type="button" class="chip" data-fam="${id}" aria-pressed="${st.fam === id}">${esc(n)}</button>`).join('')}</div>
     <div class="day-tabs2" role="tablist" aria-label="Día de la semana">${C.DAYS.map(([k, n]) => `<button role="tab" type="button" id="pd-${k}" aria-controls="pd-panel" aria-selected="${st.day === k}" tabindex="${st.day === k ? 0 : -1}" data-day="${k}">${n}</button>`).join('')}</div>
     <div id="pd-panel" role="tabpanel" aria-labelledby="pd-${st.day}" tabindex="0" class="cls-list">${items.length ? items.map(x => { const key = st.day + '|' + x.t + '|' + x.c, on = !!res[key]; return `<div class="cls-row"><time>${esc(x.t)}</time><div><strong>${esc(x.c)}</strong><span class="muted">${esc(x.f.name)}${tagFor(x.c) ? ' · ' + esc(tagFor(x.c)) : ''}</span></div><button type="button" class="btn ${on ? 'btn-line' : 'btn-red'} btn-sm" data-res="${esc(key)}" aria-pressed="${on}">${on ? 'Cancelar reserva' : 'Reservar plaza'}</button></div>`; }).join('') : '<p class="empty">No hay clases de esta familia ese día. Prueba con «Todas» u otro día.</p>'}</div>
-    <h2 class="sub">Tus reservas de demo</h2><div id="res-list">${resList(res)}</div>`);
+    <h2 class="sub">Tus reservas de demo</h2><div id="res-list">${resList(res)}</div><p><a class="btn btn-line btn-sm" href="#portal/calendario">Verlas en mi calendario</a></p>`);
   $$('[data-fam]').forEach(b => b.addEventListener('click', () => { st.fam = b.dataset.fam; viewHorarios(); $(`[data-fam="${st.fam}"]`).focus(); }));
   const tabs = $('.day-tabs2');
   tabs.addEventListener('click', e => { const b = e.target.closest('[data-day]'); if (!b) return; st.day = b.dataset.day; viewHorarios(); $('#pd-' + st.day).focus(); });
@@ -284,7 +285,7 @@ function viewAyuda() {
     <div class="help-cta">${waHtml('btn btn-red', 'Consultar por WhatsApp')}<a class="btn btn-line" href="${C.CONTACT.phoneTel}">Llamar al&nbsp;${esc(C.CONTACT.phoneText)}</a><a class="btn btn-line" href="${C.CONTACT.instagramUrl}" target="_blank" rel="noopener">Escribir por Instagram</a></div>`);
 }
 
-const VIEWS = { resumen: viewResumen, horarios: viewHorarios, entrenamiento: viewEntreno, tarifas: viewTarifas, contacto: viewContacto, mas: viewMas, membresia: viewMembresia, acceso: viewAcceso, perfil: viewPerfil, ayuda: viewAyuda };
+const VIEWS = { resumen: viewResumen, calendario: () => viewCalendario({ shell, get, set, esc, toast: m => ctx.toast(m), still }), horarios: viewHorarios, entrenamiento: viewEntreno, tarifas: viewTarifas, contacto: viewContacto, mas: viewMas, membresia: viewMembresia, acceso: viewAcceso, perfil: viewPerfil, ayuda: viewAyuda };
 
 export function render(el, hash, c) {
   root = el; ctx = c; esc = c.esc; asistente = asistente || mountAssistant();
