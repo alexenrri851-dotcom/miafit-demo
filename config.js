@@ -13,6 +13,7 @@ export const CONTACT = {
   instagramUrl: 'https://www.instagram.com/miafit___/',
   instagramHandle: '@miafit___',
   mapsUrl: 'https://maps.app.goo.gl/DrfVSzpwc5DnV9Fb8',   // el enlace que dio Alex; sirve para «Cómo llegar» y «Ver reseñas»
+  directionsUrl: 'https://www.google.com/maps/dir/?api=1&destination=MIA+FIT+Av.+de+les+Corts+Valencianes+128+Tavernes+Blanques',   // abre la ruta en Google Maps
   email: PENDIENTE,
 };
 
@@ -108,6 +109,8 @@ export const ZONAS = [
 ];
 // Galería de «El gimnasio» y fachada de «Cómo llegar»
 export const GALERIA = [ph('fachada', 1600, 720, 'Fachada de MIA FIT con el rótulo y la puerta de entrada.'), ph('sala-sala-amplia', 720, 1280, 'La sala amplia de MIA FIT, con mancuernas al fondo y luz cálida.')];
+// Nota pública de Google Maps (ficha del enlace de Maps). Sin citas: las reseñas que se enseñen las elige MIA FIT.
+export const RESENAS = { nota: '4,6', total: 56, fecha: '5 de diciembre de 2026' };
 export const CERCA = ['Alboraya', 'Almàssera', 'Orriols', 'Torrefiel'];     // zonas cercanas (geografía pública)
 
 export const FORM_DEMO_NOTE = 'Demo: este formulario no envía nada.';

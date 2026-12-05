@@ -1,0 +1,96 @@
+/* MIA FIT · «Mi primer día», reseñas con carrusel y «Cómo llegar» */
+.kicker{ font: 800 .75rem/1.4 var(--font-d); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+.kicker span{ color: var(--red-text); }
+
+/* Atajo en la portada (zona baja de la escena) */
+.pd-hero{ display: grid; gap: 10px; padding: 14px; border: 1px solid rgba(243,239,232,.16); border-radius: 18px; background: rgba(11,11,11,.58); -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%); }
+.pd-hero-k{ margin: 0; display: flex; align-items: center; gap: 8px; font: 800 .6875rem/1.3 var(--font-d); letter-spacing: .12em; text-transform: uppercase; color: var(--paper); }
+.pd-hero-k .dot{ width: 8px; height: 8px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 0 rgba(224,38,44,.6); animation: pd-pulse 1.8s ease-out infinite; flex: none; }
+@keyframes pd-pulse{ 70%{ box-shadow: 0 0 0 9px rgba(224,38,44,0); } 100%{ box-shadow: 0 0 0 0 rgba(224,38,44,0); } }
+.pd-hero-chips{ display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -14px; padding: 0 14px; scroll-snap-type: x proximity; }
+.pd-hero-chips::-webkit-scrollbar{ display: none; }
+.pd-hero-chips a{ flex: none; scroll-snap-align: start; min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 22px; border: 1px solid rgba(243,239,232,.4); color: var(--paper); text-decoration: none; font-weight: 600; font-size: .875rem; transition: background-color 160ms ease, color 160ms ease, transform 140ms var(--ease-out); }
+.pd-hero-chips a:active{ transform: scale(.96); }
+@media (hover: hover){ .pd-hero-chips a:hover{ background: var(--paper); color: var(--ink); } }
+.pd-hero-cta{ display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.esc-bot .pd-hero-cta .btn{ min-height: 48px; }
+.esc-bot .pd-hero-cta .btn-line{ padding: 0 18px; }
+@media (min-width: 900px){ .pd-hero{ max-width: 560px; padding: 18px; } .pd-hero-chips{ flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; } }
+
+/* Sección «Mi primer día» */
+.pd-sec{ background: var(--ink); }
+.pd-wrap{ max-width: 1200px; margin: 0 auto; display: grid; gap: clamp(24px, 4vw, 56px); }
+.pd-wrap > *{ min-width: 0; }
+@media (min-width: 900px){ .pd-wrap{ grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; } .pd-head{ position: sticky; top: calc(var(--hh) + 32px); } }
+.pd-head h2{ font: 900 clamp(2rem, 9vw, 3.75rem)/.95 var(--font-d); text-transform: uppercase; margin: 0 0 16px; text-wrap: balance; }
+.pd-head > p{ color: var(--muted); max-width: 42ch; margin: 0 0 18px; }
+.pd-list{ list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.pd-list li{ display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; }
+.pd-list li::before{ content: ""; width: 14px; height: 14px; margin-top: 5px; border: 2px solid var(--red); border-radius: 50%; }
+
+.pd-card{ background: var(--paper); color: var(--ink); border-radius: 22px; padding: clamp(18px, 4vw, 32px); box-shadow: 0 30px 60px -30px rgba(0,0,0,.8); display: grid; gap: 14px; }
+.pd-step{ margin: 0; font: 800 .6875rem/1.3 var(--font-d); letter-spacing: .14em; text-transform: uppercase; color: #6b665f; }
+.pd-step strong{ color: #b3161c; }
+.pd-q{ margin: 0; font: 900 clamp(1.5rem, 6vw, 2.25rem)/1 var(--font-d); text-transform: uppercase; }
+.pd-opts{ border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.pd-opts .muted{ color: #6b665f; margin: 0; }
+.pd-chip{ position: relative; }
+.pd-chip input{ position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.pd-chip span{ min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 22px; border: 1.5px solid #cfc9bf; background: #fff; font-weight: 600; font-size: .9375rem; transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, transform 140ms var(--ease-out); }
+.pd-chip input:checked + span{ background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.pd-chip input:focus-visible + span{ outline: 3px solid var(--red); outline-offset: 2px; }
+.pd-chip input:active + span{ transform: scale(.96); }
+@media (hover: hover){ .pd-chip input:not(:checked):hover + span{ border-color: var(--ink); } }
+.pd-lbl{ display: block; margin: 4px 0 -4px; font-weight: 700; }
+.pd-in{ width: 100%; min-height: 50px; padding: 0 16px; border-radius: 14px; border: 1.5px solid #cfc9bf; background: #fff; color: var(--ink); font: inherit; font-size: 1rem; }
+.pd-in:focus-visible{ outline: 3px solid var(--red); outline-offset: 1px; border-color: var(--ink); }
+.pd-sum{ padding: 14px 16px; border-radius: 14px; background: #e9e4db; }
+.pd-sum p{ margin: 0; } .pd-sum .muted{ color: #6b665f; font-size: .8125rem; margin-bottom: 4px; }
+.pd-actions{ display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; }
+.pd-actions .btn{ flex: 1; max-width: 320px; margin-left: auto; min-height: 52px; }
+.pd-actions .btn[disabled], .pd-actions .btn.is-off{ background: #e9a3a6; color: #fff; border-color: transparent; cursor: not-allowed; }
+.pd-card .linkbtn{ color: var(--ink); text-decoration: underline; font-weight: 600; min-height: 44px; }
+.pd-note{ margin: 0; font-size: .8125rem; color: #6b665f; }
+.pd-card.pd-swap > *{ animation: pd-in 320ms var(--ease-out) both; }
+@keyframes pd-in{ from{ opacity: 0; transform: translate3d(0, 8px, 0); } }
+
+/* Horario: cada clase es un enlace a «Mi primer día» */
+a.cls{ color: inherit; text-decoration: none; }
+a.cls:focus-visible{ outline: 3px solid var(--paper); outline-offset: 2px; }
+@media (hover: hover){ a.cls:hover{ background: rgba(243,239,232,.1); } }
+.cls-go{ display: block; margin-top: 4px; font-size: .75rem; font-weight: 700; color: var(--red-text); }
+
+/* Reseñas y carrusel */
+.res-sec{ max-width: 1200px; margin: 0 auto; }
+.res-top{ display: grid; gap: 20px; align-items: end; margin-bottom: clamp(28px, 5vw, 56px); }
+@media (min-width: 900px){ .res-top{ grid-template-columns: auto 1fr; gap: 64px; } }
+.res-score strong{ display: block; font: 900 clamp(4.5rem, 22vw, 8rem)/.85 var(--font-d); letter-spacing: -.02em; }
+.res-score .stars{ display: block; color: var(--red); font-size: 1.5rem; letter-spacing: .1em; margin: 10px 0 6px; }
+.res-score p{ margin: 0; font: 800 .75rem/1.4 var(--font-d); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.res-text h2{ font: 900 clamp(1.75rem, 7vw, 3rem)/.95 var(--font-d); text-transform: uppercase; margin: 0 0 12px; }
+.res-text .muted{ color: var(--muted); font-size: .875rem; margin: 0 0 16px; }
+.car-head{ display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.car-head .kicker{ margin: 0; }
+.car-btns{ display: flex; gap: 8px; }
+.car-b{ width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--paper-line); background: transparent; color: var(--paper); font-size: 1.125rem; cursor: pointer; transition: background-color 160ms ease, transform 140ms var(--ease-out); }
+.car-b:active{ transform: scale(.94); }
+@media (hover: hover){ .car-b:hover{ background: rgba(243,239,232,.1); } }
+.carrusel{ display: grid; grid-auto-flow: column; grid-auto-columns: min(78%, 340px); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; padding-bottom: 4px; }
+.carrusel::-webkit-scrollbar{ display: none; }
+.car-i{ aspect-ratio: 4 / 5; margin: 0; scroll-snap-align: start; border-radius: 18px; overflow: hidden; position: relative; background: var(--board); }
+.car-i img{ display: block; width: 100%; height: 100%; object-fit: cover; }
+.car-i figcaption{ position: absolute; left: 0; right: 0; bottom: 0; padding: 32px 14px 12px; font-weight: 700; font-size: .875rem; background: linear-gradient(transparent, rgba(11,11,11,.85)); }
+
+/* Cómo llegar */
+.llegar{ display: grid; gap: 16px; margin: 0 0 22px; }
+@media (min-width: 600px){ .llegar{ grid-template-columns: 1fr 1fr; } }
+.llegar > div{ padding-top: 12px; border-top: 1px solid var(--line); }
+.llegar dt{ font: 800 .6875rem/1.4 var(--font-d); letter-spacing: .14em; text-transform: uppercase; color: var(--red-text); margin-bottom: 4px; }
+.llegar dd{ margin: 0; line-height: 1.5; }
+.llegar a{ color: inherit; font-weight: 700; }
+.near-k{ margin-top: 26px; }
+.near-tags{ list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.near-tags li{ padding: 8px 14px; border-radius: 20px; border: 1px solid var(--line); color: var(--muted); font-size: .8125rem; }
+
+@media (prefers-reduced-motion: reduce){ .pd-card > *{ animation: none; } .pd-hero-k .dot{ animation: none; } .carrusel{ scroll-behavior: auto; } }
+body.motion-off .pd-card > *, body.motion-off .pd-hero-k .dot{ animation: none; }

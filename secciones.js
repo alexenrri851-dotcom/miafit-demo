@@ -47,25 +47,5 @@ export function renderGallery() { $('#slots').innerHTML = C.GALERIA.map((p, i) =
 export function renderLocation() {
   const f = C.GALERIA[0];
   $('#facade').innerHTML = `${img(f)}<figcaption>${esc(C.CONTACT.addressShort)}</figcaption>`;
-  $('#near').textContent = 'Zonas cercanas: ' + C.CERCA.join(', ') + '.';
   $('#before').innerHTML = `<h3>Antes de venir</h3><div class="faq">${C.ANTES.map(f => `<details><summary>${esc(f.p)}</summary><p>${esc(f.r)}</p></details>`).join('')}</div>`;
-}
-
-/* Asistente de 2 pasos: disciplina -> hueco de la parrilla real -> mensaje a WhatsApp. Sin «clase gratis»: no está confirmado. */
-export function renderWizard() {
-  const root = $('#wiz'); const st = { cls: null, slot: null };
-  const draw = () => {
-    const slots = st.cls ? slotsOf(st.cls) : [];
-    const msg = st.cls ? `Hola, quería información sobre ${st.cls}${st.slot === 'any' ? '' : st.slot ? ` (${st.slot})` : ''} en MIA FIT.` : '';
-    root.innerHTML = `<h3 id="h-wiz">¿Qué quieres probar?</h3><p class="muted">Dos pasos y te preparamos el mensaje. No se envía nada hasta que lo mandes tú.</p>
-      <fieldset class="wz-step"><legend>1. Elige la clase</legend><div class="wz-opts">${ALL.map(c => `<label class="wz-chip"><input type="radio" name="wz-cls" value="${esc(c)}"${st.cls === c ? ' checked' : ''}><span>${esc(c)}</span></label>`).join('')}</div></fieldset>
-      ${st.cls ? `<fieldset class="wz-step"><legend>2. Elige el hueco de la parrilla</legend><div class="wz-opts">${slots.map(s => { const v = `${s.day}, ${s.t}`; return `<label class="wz-chip"><input type="radio" name="wz-slot" value="${esc(v)}"${st.slot === v ? ' checked' : ''}><span>${esc(v)}</span></label>`; }).join('')}<label class="wz-chip"><input type="radio" name="wz-slot" value="any"${st.slot === 'any' ? ' checked' : ''}><span>Me da igual</span></label></div></fieldset>` : ''}
-      ${st.cls && st.slot ? `<div class="wz-out" role="status"><p class="muted">Mensaje preparado</p><blockquote>${esc(msg)}</blockquote>${wa('btn btn-red', 'Escribir por WhatsApp', msg)}</div>` : ''}`;
-  };
-  root.addEventListener('change', e => {
-    const i = e.target; if (i.name === 'wz-cls') { st.cls = i.value; st.slot = null; } else if (i.name === 'wz-slot') st.slot = i.value; else return;
-    const name = i.name, val = i.value; draw(); const back = root.querySelector(`input[name="${name}"][value="${CSS.escape(val)}"]`); if (back) back.focus({ preventScroll: true });
-    if (st.slot && name === 'wz-slot') root.querySelector('.wz-out').scrollIntoView({ block: 'nearest' });
-  });
-  draw();
 }

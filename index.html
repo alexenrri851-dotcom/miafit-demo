@@ -27,6 +27,7 @@ html.loading{ overflow: hidden; }
 </style>
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="fase4.css">
+<link rel="stylesheet" href="primerdia.css">
 <noscript><style>#intro{ display: none; } html.loading{ overflow: auto; }</style></noscript>
 </head>
 <body data-view="publico">
@@ -50,6 +51,7 @@ html.loading{ overflow: hidden; }
     <a href="#inicio">Inicio</a>
     <a href="#entrenamientos">Entrenamientos</a>
     <a href="#equipamiento">Equipamiento</a>
+    <a href="#primer-dia">Primer día</a>
     <a href="#horarios">Horarios</a>
     <a href="#tarifas">Tarifas</a>
     <a href="#gimnasio">El gimnasio</a>
@@ -73,10 +75,12 @@ html.loading{ overflow: hidden; }
         <div class="esc-t t2"><p class="hero-sub">Musculación, clases dirigidas, boxeo y MMA, y clases para niños y jóvenes en Tavernes Blanques.</p><p class="hero-meta" data-hours-line></p></div>
       </div>
       <div class="esc-bot esc-t t3">
-        <div class="hero-cta">
-          <a class="btn btn-red" href="#entrenamientos">Ver entrenamientos</a>
-          <a class="btn btn-line" data-wa data-wa-label="Escribir por WhatsApp" href="#" hidden>Escribir por WhatsApp</a>
-          <a class="btn btn-line" href="tel:+34961851994" data-tel>Llamar</a>
+        <div class="pd-hero" role="group" aria-labelledby="pd-hero-t">
+          <p class="pd-hero-k" id="pd-hero-t"><span class="dot" aria-hidden="true"></span>Tu primer día · ¿qué pruebas?</p>
+          <div class="pd-hero-chips">
+            <a href="#primer-dia" data-pick="Boxeo">Boxeo</a><a href="#primer-dia" data-pick="MMA">MMA</a><a href="#primer-dia" data-pick="Sala de musculación">Sala</a><a href="#primer-dia" data-pick="Spinning">Clases</a><a href="#primer-dia" data-pick="Boxeo Kids">Kids</a>
+          </div>
+          <div class="pd-hero-cta"><a class="btn btn-red" href="#primer-dia">Reservar mi primer día</a><a class="btn btn-line" href="tel:+34961851994" data-tel>Llamar</a></div>
         </div>
       </div>
     </div>
@@ -100,6 +104,19 @@ html.loading{ overflow: hidden; }
         </ul>
         <a class="link" href="#tarifas">Ver precios</a>
       </aside>
+    </div>
+  </section>
+
+  <!-- Mi primer día: asistente en 2 pasos con fechas reales sacadas de la parrilla -->
+  <section class="sec pd-sec" id="primer-dia" aria-labelledby="h-pd">
+    <div class="pd-wrap">
+      <header class="pd-head">
+        <p class="kicker"><span>03</span> — Sin líos</p>
+        <h2 id="h-pd">Tu primer<br>día</h2>
+        <p>Dos pasos: eliges qué quieres probar y cuándo. Te dejamos el mensaje preparado y el gimnasio te confirma la plaza.</p>
+        <ul class="pd-list"><li>No necesitas experiencia previa.</li><li>Trae ropa cómoda y agua.</li><li>Te enseñamos la sala antes de empezar.</li></ul>
+      </header>
+      <div class="pd-card" id="pd-card" aria-live="polite"></div>
     </div>
   </section>
 
@@ -147,20 +164,34 @@ html.loading{ overflow: hidden; }
     </div>
   </section>
 
-  <!-- 7. Opiniones y ubicación -->
+  <!-- Reseñas: solo la nota pública de Google (sin citas inventadas) + carrusel de fotos reales -->
+  <section class="sec res-sec" id="resenas" aria-labelledby="h-res">
+    <div class="res-top">
+      <div class="res-score"><strong data-rating></strong><span class="stars" aria-hidden="true">★★★★★</span><p data-rating-n></p></div>
+      <div class="res-text">
+        <h2 id="h-res">Lo que dicen<br>los socios</h2>
+        <p class="muted" data-rating-src></p>
+        <a class="btn btn-line" data-maps target="_blank" rel="noopener" href="#">Leer las reseñas en Google</a>
+      </div>
+    </div>
+    <div class="car-head"><p class="kicker">La sala, foto a foto</p><div class="car-btns"><button type="button" class="car-b" data-car="prev" aria-label="Foto anterior">←</button><button type="button" class="car-b" data-car="next" aria-label="Foto siguiente">→</button></div></div>
+    <div class="carrusel" id="carrusel" tabindex="0" aria-label="Fotos reales de MIA FIT, desliza para ver más"></div>
+  </section>
+
+  <!-- 7. Ubicación -->
   <section class="sec" id="ubicacion" data-scene="5" aria-labelledby="h-ubi">
     <div class="loc">
       <figure class="facade" id="facade"></figure>
       <div class="loc-text">
-        <h2 id="h-ubi">Dónde estamos</h2>
-        <address><strong data-addr-short></strong><br><span data-addr-city></span></address>
-        <p><a class="tel" href="tel:+34961851994" data-tel-text></a></p>
-        <p class="near" id="near"></p>
-        <dl class="mini-hours" id="mini-hours"></dl>
+        <p class="kicker">Cómo llegar</p>
+        <h2 id="h-ubi">Ven a<br>vernos</h2>
+        <dl class="llegar" id="llegar-dl"></dl>
         <div class="loc-cta">
-          <a class="btn btn-red" data-maps target="_blank" rel="noopener" href="#">Cómo llegar</a>
-          <a class="btn btn-line" data-maps target="_blank" rel="noopener" href="#">Ver reseñas en Google Maps</a>
+          <a class="btn btn-red" data-dir target="_blank" rel="noopener" href="#">Abrir la ruta en Google Maps</a>
+          <a class="btn btn-line" href="tel:+34961851994" data-tel>Llamar</a>
         </div>
+        <p class="kicker near-k">Entrenar cerca de ti</p>
+        <ul class="near-tags"><li>Boxeo en Tavernes Blanques</li><li>MMA en Valencia norte</li><li>Gimnasio cerca de Alboraya</li><li>Boxeo kids en Valencia</li><li>Spinning en Tavernes Blanques</li></ul>
       </div>
     </div>
     <div class="before" id="before"></div>
@@ -170,7 +201,6 @@ html.loading{ overflow: hidden; }
   <section class="sec" id="contacto" data-scene="5" aria-labelledby="h-con">
     <div class="board">
       <header class="sec-head"><h2 id="h-con">Pregúntanos</h2><p data-booking></p></header>
-      <section class="wiz" id="wiz" aria-labelledby="h-wiz"></section>
       <div class="contact-grid">
         <div class="contact-ways">
           <a class="btn btn-red" data-wa data-wa-label="Escribir por WhatsApp" href="#" hidden>Escribir por WhatsApp</a>
@@ -202,7 +232,7 @@ html.loading{ overflow: hidden; }
   <a href="#horarios">Horarios</a>
   <a data-wa data-wa-label="WhatsApp" data-wa-short="WhatsApp" href="#" hidden>WhatsApp</a>
   <a href="tel:+34961851994" data-tel data-tab-call>Llamar</a>
-  <a data-maps target="_blank" rel="noopener" href="#">Cómo llegar</a>
+  <a data-dir target="_blank" rel="noopener" href="#">Cómo llegar</a>
 </nav>
 </div>
 

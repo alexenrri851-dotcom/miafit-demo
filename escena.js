@@ -11,7 +11,7 @@ const load = src => new Promise((res, rej) => { const i = new Image(); i.decodin
 export function startEscena({ section, onProgress = () => {}, isStill = () => false }) {
   const stick = section.querySelector('.esc-stick'), canvas = section.querySelector('#esc-canvas'), ctx = canvas.getContext('2d'), glCanvas = section.querySelector('#esc-gl');
   const mobile = matchMedia('(max-width: 899.98px), (pointer: coarse)').matches, dir = mobile ? 'mobile' : 'desktop';
-  let gl = null, frames = [], placeholder = null, mode = 'wait', last = -1, p = 0, stage = 0, drawn = false, hitTimer = 0;
+  let gl = null, frames = [], placeholder = null, mode = 'wait', last = -1, p = 0, dp = 0, stage = 0, drawn = false, hitTimer = 0, glide = 0;
   const N = () => frames.length;
 
   async function usePlaceholder() {
@@ -43,6 +43,18 @@ export function startEscena({ section, onProgress = () => {}, isStill = () => fa
     const W = Math.round(w * d), H = Math.round(h * d); if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; last = -1; }
   }
   function cover(img, W, H) { const k = Math.max(W / img.width, H / img.height), w = img.width * k, h = img.height * k; ctx.drawImage(img, (W - w) / 2, (H - h) / 2, w, h); }
+  function frameAt(f, W, H) {
+    if (mobile) { cover(f, W, H); return; }
+    const k = H / f.height, w = f.width * k; ctx.drawImage(f, (W - w) / 2, 0, w, H);
+  }
+  // fundido entre dos fotogramas vecinos: el vídeo se mueve sin saltos aunque el scroll vaya a tirones
+  function paintBlend(fi) {
+    const W = canvas.width, H = canvas.height, i = Math.min(N() - 1, Math.floor(fi)), a = fi - i;
+    ctx.globalAlpha = 1; ctx.fillStyle = '#0b0b0b'; ctx.fillRect(0, 0, W, H);
+    if (!mobile) { cover(frames[i], W, H); ctx.fillStyle = 'rgba(11,11,11,.78)'; ctx.fillRect(0, 0, W, H); }
+    frameAt(frames[i], W, H);
+    if (a > .02 && i + 1 < N()) { ctx.globalAlpha = a; frameAt(frames[i + 1], W, H); ctx.globalAlpha = 1; }
+  }
   function paint(idx) {
     const W = canvas.width, H = canvas.height; ctx.fillStyle = '#0b0b0b'; ctx.fillRect(0, 0, W, H);
     if (mode === 'frames') {
@@ -72,11 +84,20 @@ export function startEscena({ section, onProgress = () => {}, isStill = () => fa
     if (st !== stage) { stage = st; section.classList.remove('st-1', 'st-2', 'st-3'); section.classList.add('st-' + st); }
     if (!still && prev < IMPACT && np >= IMPACT && drawn) { if (mode === '3d') gl.strike(); else hit(); }
     if (mode === '3d') { gl.setStill(still); gl.setProgress(np); return; }
-    const idx = mode === 'frames' ? Math.round(np * (N() - 1)) : 0;
+    if (mode === 'frames') { if (still) { dp = np; draw(true); } else { if (force) dp = np; draw(force); } return; }
+    const idx = 0;
     if (mode === 'placeholder') {                                                  // zoom lento y giro suave: solo transform en el lienzo
       canvas.style.transform = still ? 'none' : `perspective(1100px) rotateY(${((np - .5) * 5).toFixed(2)}deg) rotateX(${(np * 2.2).toFixed(2)}deg) scale(${(1 + .18 * np).toFixed(3)})`;
     }
     if (force || idx !== last || !drawn) { sizeCanvas(); paint(idx); last = idx; drawn = true; }
+  }
+  // el fotograma que se ve persigue al scroll con un muelle suave; además el vídeo gana profundidad (escala y giro leves)
+  function draw(force) {
+    const still = isStill(), d = p - dp;
+    if (!still && Math.abs(d) > .0004) { dp += d * .16; if (!glide) glide = requestAnimationFrame(() => { glide = 0; draw(false); }); } else dp = p;
+    canvas.style.transform = still ? 'none' : `perspective(1200px) rotateY(${((dp - .5) * -3.2).toFixed(2)}deg) rotateX(${((dp - .3) * 1.6).toFixed(2)}deg) scale(${(1.12 - .07 * dp).toFixed(3)})`;
+    const fi = dp * (N() - 1); if (!force && Math.abs(fi - last) < .01 && drawn) return;
+    sizeCanvas(); paintBlend(fi); last = fi; drawn = true;
   }
   function hit() {
     section.classList.remove('hit'); void section.offsetWidth; section.classList.add('hit');

@@ -1,9 +1,11 @@
 /* MIA FIT · demo. Enrutado por hash, vistas públicas, revelados, parallax y barra móvil. */
 import * as C from './config.js';
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';   // al abrir o recargar, siempre desde la portada
 import { startScene } from './scene3d.js';
 import { startEscena } from './escena.js';
 import { esc, applyWa, hasSession, pricesHtml } from './shared.js';
-import { renderFamilies, renderRibbon, renderKids, renderZones, renderGallery, renderLocation, renderWizard } from './secciones.js';
+import { renderFamilies, renderRibbon, renderKids, renderZones, renderGallery, renderLocation } from './secciones.js';
+import { renderPrimerDia, renderResenas, renderLlegar } from './primerdia.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -26,7 +28,7 @@ function fillCfg() {
   $$('[data-booking]').forEach(a => { a.textContent = C.BOOKING_TODAY; });
   $$('[data-hours-line]').forEach(a => { a.textContent = 'L-V 7:00 a 22:00 · Sábados 8:00 a 14:00 (pendiente de confirmar)'; });
   const dl = C.HOURS.rows.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
-  $('#open-hours').innerHTML = dl; $('#mini-hours').innerHTML = C.HOURS.rows.slice(0, 2).map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
+  $('#open-hours').innerHTML = dl; $('#mini-hours') && ($('#mini-hours').innerHTML = C.HOURS.rows.slice(0, 2).map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join(''));
   fillWa();
 }
 
@@ -42,15 +44,15 @@ const tagFor = c => (c === 'Boxeo Kids' || c === 'MMA Kids' || c === 'Dance Styl
 
 /* Horarios: tabla en escritorio, días + lista en móvil, filtro por familia */
 const state = { fam: 'todas', day: 'L' };
-const clsEl = (c, withLabel) => { const f = C.familyOf(c); return `<span class="cls${state.fam !== 'todas' && f.id !== state.fam ? ' off' : ''}" data-f="${f.id}">${esc(c)}${withLabel ? `<small>${esc(f.name)}${tagFor(c) ? ' · ' + esc(tagFor(c)) : ''}</small>` : '<span class="sr"> (' + esc(f.name) + ')</span>'}</span>`; };
+const clsEl = (c, withLabel, day, t) => { const f = C.familyOf(c); return `<a href="#primer-dia" class="cls${state.fam !== 'todas' && f.id !== state.fam ? ' off' : ''}" data-f="${f.id}" data-pick="${esc(c)}" data-day="${day}" data-time="${esc(t)}" title="Reservar mi primer día: ${esc(c)}">${esc(c)}${withLabel ? `<small>${esc(f.name)}${tagFor(c) ? ' · ' + esc(tagFor(c)) : ''}</small>` : '<span class="sr"> (' + esc(f.name) + ')</span>'}${withLabel ? '<span class="cls-go" aria-hidden="true">Reservar →</span>' : ''}</a>`; };
 function renderSchedule() {
   $('#filters').innerHTML = [['todas', 'Todas'], ...C.FAMILIES.map(f => [f.id, f.name])].map(([id, n]) => `<button type="button" class="chip" data-fam="${id}" aria-pressed="${state.fam === id}">${esc(n)}</button>`).join('');
-  $('#week').innerHTML = `<thead><tr><th class="t" scope="col">Hora</th>${C.DAYS.map(d => `<th scope="col">${d[1]}</th>`).join('')}</tr></thead><tbody>${C.SCHEDULE.map(r => `<tr><th class="t" scope="row">${esc(r.t)}</th>${C.DAYS.map(d => `<td>${(r.d[d[0]] || []).map(c => clsEl(c)).join('')}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  $('#week').innerHTML = `<thead><tr><th class="t" scope="col">Hora</th>${C.DAYS.map(d => `<th scope="col">${d[1]}</th>`).join('')}</tr></thead><tbody>${C.SCHEDULE.map(r => `<tr><th class="t" scope="row">${esc(r.t)}</th>${C.DAYS.map(d => `<td>${(r.d[d[0]] || []).map(c => clsEl(c, false, d[0], r.t)).join('')}</td>`).join('')}</tr>`).join('')}</tbody>`;
   $('#week').setAttribute('aria-label', 'Parrilla semanal de clases');
   $('#day-tabs').innerHTML = C.DAYS.map(([k, n]) => `<button role="tab" type="button" id="dt-${k}" aria-controls="day-panel" aria-selected="${state.day === k}" tabindex="${state.day === k ? 0 : -1}" data-day="${k}" aria-label="${n}">${k}</button>`).join('');
   const rows = C.SCHEDULE.filter(r => (r.d[state.day] || []).length);
   $('#day-panel').setAttribute('aria-labelledby', 'dt-' + state.day);
-  $('#day-panel').innerHTML = rows.map(r => `<div class="row"><time>${esc(r.t)}</time><div>${r.d[state.day].map(c => clsEl(c, true)).join('')}</div></div>`).join('');
+  $('#day-panel').innerHTML = rows.map(r => `<div class="row"><time>${esc(r.t)}</time><div>${r.d[state.day].map(c => clsEl(c, true, state.day, r.t)).join('')}</div></div>`).join('');
   $('#legend').innerHTML = C.FAMILIES.map(f => `<li><i data-f="${f.id}"></i>${esc(f.name)}</li>`).join('');
 }
 function bindSchedule() {
@@ -127,7 +129,7 @@ function syncUser() { const b = $('#user-btn'); if (b) b.href = hasSession() ? '
 /* ---------- arranque ---------- */
 let scene = null;
 function init() {
-  fillCfg(); renderFamilies(); renderRibbon(); renderKids(); renderZones(); renderGallery(); renderLocation(); renderWizard(); fillWa(); renderPrices(); renderSchedule(); bindSchedule(); bindForm(); setupReveal();
+  fillCfg(); renderFamilies(); renderRibbon(); renderKids(); renderZones(); renderGallery(); renderLocation(); renderPrimerDia(); renderResenas(); renderLlegar(); fillWa(); renderPrices(); renderSchedule(); bindSchedule(); bindForm(); setupReveal();
   motionOff = localStorage.getItem('miafit.motion') === 'off';
   const applyMotion = () => { document.body.classList.toggle('motion-off', motionState()); $$('[data-motion]').forEach(b => { b.setAttribute('aria-pressed', String(motionState())); const st = b.querySelector('.mv-state'); if (st) st.textContent = motionState() ? ' · activado' : ''; }); scene && scene.setPaused(motionState()); parallax(); escenaCtl && escenaCtl.refresh(); };
   setMotion = v => { motionOff = !!v; localStorage.setItem('miafit.motion', motionOff ? 'off' : 'on'); applyMotion(); };
@@ -179,7 +181,7 @@ async function intro() {
   const el = document.getElementById('intro'), go = () => {
     window.__miaUnlock && window.__miaUnlock(); el && el.remove();
     document.body.tabIndex = -1; document.body.focus({ preventScroll: true }); document.body.removeAttribute('tabindex');
-    const h = location.hash.slice(1), t = h && document.getElementById(h); if (t && !h.startsWith('acceso') && !h.startsWith('portal')) t.scrollIntoView(); else window.scrollTo(0, 0);
+    const h = location.hash.slice(1); if (h && !h.startsWith('acceso') && !h.startsWith('portal')) history.replaceState(null, '', location.pathname + location.search); window.scrollTo(0, 0);
   };
   if (mqReduce.matches || !el) { go(); return; }
   el.classList.add('out'); setTimeout(go, 420);
