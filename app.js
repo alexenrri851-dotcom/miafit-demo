@@ -28,7 +28,7 @@ function fillCfg() {
   $$('[data-tarifas-note]').forEach(a => { a.textContent = C.TARIFAS_NOTE; });
   $$('[data-hours-note]').forEach(a => { a.textContent = C.HOURS.note; });
   $$('[data-booking]').forEach(a => { a.textContent = C.BOOKING_TODAY; });
-  $$('[data-hours-line]').forEach(a => { a.textContent = 'L-V 7:00 a 22:00 · Sábados 8:00 a 14:00 (pendiente de confirmar)'; });
+  heroOpen();
   const dl = C.HOURS.rows.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
   $('#open-hours').innerHTML = dl; $('#mini-hours') && ($('#mini-hours').innerHTML = C.HOURS.rows.slice(0, 2).map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join(''));
   fillWa();
@@ -47,6 +47,12 @@ const tagFor = c => (c === 'Boxeo Kids' || c === 'MMA Kids' || c === 'Dance Styl
 /* Horarios: tabla en escritorio, días + lista en móvil, filtro por familia */
 const state = { fam: 'todas', day: 'L' };
 const clsEl = (c, withLabel, day, t) => { const f = C.familyOf(c); return `<a href="#primer-dia" class="cls${state.fam !== 'todas' && f.id !== state.fam ? ' off' : ''}" data-f="${f.id}" data-pick="${esc(c)}" data-day="${day}" data-time="${esc(t)}" title="Reservar mi primer día: ${esc(c)}">${esc(c)}${withLabel ? `<small>${esc(f.name)}${tagFor(c) ? ' · ' + esc(tagFor(c)) : ''}</small>` : '<span class="sr"> (' + esc(f.name) + ')</span>'}${withLabel ? '<span class="cls-go" aria-hidden="true">Reservar →</span>' : ''}</a>`; };
+// portada: la palabra resaltada va rotando
+function heroOpen() {
+  const w = [...document.querySelectorAll('#hx-w a')]; let i = 0;
+  const tick = () => { w.forEach((a, k) => a.classList.toggle('hot', k === i)); i = (i + 1) % w.length; };
+  tick(); if (!motionState()) setInterval(tick, 1800);
+}
 function renderSchedule() {
   $('#filters').innerHTML = [['todas', 'Todas'], ...C.FAMILIES.map(f => [f.id, f.name])].map(([id, n]) => `<button type="button" class="chip" data-fam="${id}" aria-pressed="${state.fam === id}">${esc(n)}</button>`).join('');
   $('#week').innerHTML = `<thead><tr><th class="t" scope="col">Hora</th>${C.DAYS.map(d => `<th scope="col">${d[1]}</th>`).join('')}</tr></thead><tbody>${C.SCHEDULE.map(r => `<tr><th class="t" scope="row">${esc(r.t)}</th>${C.DAYS.map(d => `<td>${(r.d[d[0]] || []).map(c => clsEl(c, false, d[0], r.t)).join('')}</td>`).join('')}</tr>`).join('')}</tbody>`;

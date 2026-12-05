@@ -54,6 +54,7 @@ export const FAMILIES = [
   { id: 'combate', name: 'Boxeo y MMA', line: 'Técnica de golpeo y de suelo, con el ring de la sala.', members: ['Boxeo', 'MMA', 'Close Combat'] },
   { id: 'junior', name: 'Junior y kids', line: 'Clases por edades: kids de 4 a 12 años y junior de 12 a 18.', members: ['Boxeo Kids', 'MMA Kids', 'Dance Style Kids', 'Boxeo Junior'] },
 ];
+// Borradores de una IA gratuita (copy-ia.json), revisados y recortados.
 export const DISCIPLINES = {
   'Fit-Muscle': 'Sesión guiada de pesas y trabajo muscular.',
   'Mantenimiento': 'Sesión suave para moverte con regularidad.',
@@ -139,6 +140,7 @@ export const ROUTINE_EXAMPLE = { id: 'ejemplo', name: 'Rutina de ejemplo', items
 export const ROUTINE_NOTE = 'Rutinas de ejemplo, editables. No sustituyen la indicación de un monitor.';
 export const EJERCICIOS_AVISO = 'Ejemplos orientativos. Consulta la técnica con un entrenador. No es consejo médico ni un plan personalizado.';
 export const ACCESS_TEXT = 'Hoy se entra con la tarjeta física. El acceso con el móvil dependerá del lector y del proveedor que tenga el gimnasio; por ejemplo, Google Wallet o HID Mobile Access necesitan un lector compatible y el alta del proveedor.';
+// Borrador de IA gratuita revisado: se quitó lo que inventaba (guantes del gimnasio, botones, políticas).
 export const FAQ = [
   { p: '¿Cómo veo los horarios?', r: 'En «Horarios y clases» tienes la parrilla por días. El horario de apertura y la temporada se confirman en recepción.' },
   { p: '¿Cómo me apunto a una clase?', r: 'En esta demo pulsas «Reservar plaza» y se muestra una confirmación local. Hoy las reservas reales van por Instagram, teléfono o recepción.' },
