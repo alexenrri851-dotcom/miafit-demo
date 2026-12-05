@@ -169,12 +169,12 @@ body.motion-off .kd-p, body.motion-off .kd-ph img{ animation: none; }
 .sec-head .kicker{ margin-bottom: 8px; }
 
 /* ---- Entrada de la portada: logo que se dibuja y lema a golpes ---- */
-.ent-logo{ position: absolute; right: -8vw; top: 15vh; width: min(66vw, 380px); aspect-ratio: 600 / 932; pointer-events: none;
+.ent-logo{ position: absolute; right: -4vw; top: calc(var(--hh) + 70px); width: min(78vw, 420px); aspect-ratio: 960 / 820; pointer-events: none;
   transform: translate3d(0, calc(var(--p, 0) * -26%), 0) rotate(calc(var(--p, 0) * -5deg)); }
-@media (min-width: 900px){ .ent-logo{ right: 5vw; top: 13vh; width: min(30vw, 460px); } }
+@media (min-width: 900px){ .ent-logo{ right: 4vw; top: 11vh; width: min(38vw, 580px); } }
 .ent-logo i{ position: absolute; inset: 0; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
-.lg-f{ --m: url(img/logo-relleno.webp); background: #fff; opacity: .07; }
-.lg-s{ --m: url(img/logo-trazo.webp); background: var(--red); opacity: .32; }
+.lg-f{ --m: url(img/perro-relleno.webp); background: #fff; opacity: .07; }
+.lg-s{ --m: url(img/perro-trazo.webp); background: var(--red); opacity: .5; }
 .ent-flash{ position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(circle at 30% 40%, rgba(225,29,42,.55), transparent 60%); }
 .ent-flash.on{ animation: ent-fl .7s ease-out; }
 @keyframes ent-fl{ from{ opacity: .6; } to{ opacity: 0; } }
@@ -187,9 +187,12 @@ body.motion-off .kd-p, body.motion-off .kd-ph img{ animation: none; }
 @keyframes ent-sh{ from{ transform: translate3d(var(--sx, 8px), 4px, 0); } to{ transform: none; } }
 .ent-go .lg-s{ animation: ent-draw 2.6s cubic-bezier(.65, 0, .35, 1) .35s both, ent-settle 1.4s ease 2.9s forwards; opacity: .9; }
 @keyframes ent-draw{ from{ clip-path: polygon(0 0, 0 0, 0 0, 0 0); } 50%{ clip-path: polygon(0 0, 100% 0, 100% 0, 0 60%); } to{ clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); } }
-@keyframes ent-settle{ to{ opacity: .32; } }
+@keyframes ent-settle{ to{ opacity: .5; } }
 .ent-go .lg-f{ animation: ent-fill 1.6s ease 2.4s both; }
 @keyframes ent-fill{ from{ opacity: 0; } to{ opacity: .07; } }
 .ent-zoom .esc-world{ animation: ent-z 2.6s cubic-bezier(.16, 1, .3, 1); }
 @keyframes ent-z{ from{ transform: scale(1.18); } }
 @media (prefers-reduced-motion: reduce){ .ent-logo{ transform: none; } }
+
+/* titular de la portada en grande, como un golpe */
+.esc-top .lema{ font-size: clamp(2.3rem, 11.5vw, 6.6rem); line-height: 1; }
