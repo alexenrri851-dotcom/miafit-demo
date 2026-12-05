@@ -1,0 +1,50 @@
+/* MIA FIT · carrusel «Qué puedes entrenar» (fijo al bajar) y hoja de planes para inscribirse */
+.act{ position: relative; margin: 0 calc(-1 * clamp(22px, 5vw, 64px)); }
+.act-sticky{ display: grid; gap: 14px; padding-block: 4px; }
+.act.pin .act-sticky{ position: sticky; }
+.act-top{ display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-inline: clamp(22px, 5vw, 64px); }
+.act-top .kicker{ margin: 0; }
+.act-track{ list-style: none; margin: 0; display: grid; grid-auto-flow: column; grid-auto-columns: min(80vw, 330px); column-gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding: 0 clamp(22px, 5vw, 64px) 6px; scroll-padding-inline: clamp(22px, 5vw, 64px); }
+.act-track::-webkit-scrollbar{ display: none; }
+.act:not(.pin) .act-track{ scroll-snap-type: x mandatory; }
+.act:not(.pin) .act-c{ scroll-snap-align: start; }
+.act-track:focus-visible{ outline: 3px solid var(--paper); outline-offset: -3px; }
+.act-c{ display: grid; grid-template-rows: auto 1fr; border-radius: 20px; overflow: hidden; background: #141414; border: 1px solid var(--line); }
+.act-ph{ position: relative; margin: 0; aspect-ratio: 4 / 3; overflow: hidden; background: var(--board, #1a1a1a); }
+.act-ph img{ display: block; width: 100%; height: 100%; object-fit: cover; }
+.act-ph figcaption{ position: absolute; right: 8px; bottom: 8px; padding: 3px 8px; border-radius: 10px; background: rgba(11,11,11,.72); color: var(--paper); font-size: .6875rem; font-weight: 600; }
+.act-tx{ display: grid; align-content: start; gap: 8px; padding: 14px 16px 16px; }
+.act-n{ margin: 0; font: 800 .75rem/1 var(--font-d); color: var(--red-text); letter-spacing: .12em; }
+.act-tx h3{ margin: 0; font: 900 1.375rem/1.05 var(--font-d); text-transform: uppercase; }
+.act-tx > p:not(.act-n){ margin: 0; color: var(--muted); font-size: .9375rem; line-height: 1.45; }
+.act-h{ list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: .8125rem; font-variant-numeric: tabular-nums; }
+.act-h li{ padding-left: 14px; position: relative; } .act-h li::before{ content: ""; position: absolute; left: 0; top: .55em; width: 6px; height: 6px; border-radius: 50%; background: var(--red); }
+.act-b{ display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; align-self: end; }
+.act-b .btn{ min-height: 48px; padding-inline: 10px; font-size: .875rem; white-space: nowrap; }
+.act-bar{ height: 3px; margin-inline: clamp(22px, 5vw, 64px); background: var(--line); border-radius: 2px; overflow: hidden; }
+.act-bar i{ display: block; height: 100%; background: var(--red); transform-origin: left; transform: scaleX(.04); }
+@media (max-height: 700px){ .act-ph{ aspect-ratio: 16 / 10; } .act-tx > p:not(.act-n){ display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } }
+
+/* Hoja de planes */
+.ins{ border: 0; padding: 0; background: transparent; color: var(--fg); max-width: none; width: 100%; margin: auto auto 0; }
+.ins::backdrop{ background: rgba(0,0,0,.6); }
+.ins-in{ margin: 0 8px calc(8px + env(safe-area-inset-bottom, 0px)); padding: 22px 20px 18px; border-radius: 22px; background: var(--paper); color: var(--ink); display: grid; gap: 10px; max-height: 86svh; overflow-y: auto; animation: ins-up 300ms var(--ease-out); }
+.ins-in .kicker{ margin: 0; color: #6b665f; } .ins-in .kicker span{ color: #b3161c; }
+.ins-in h3{ margin: 0; font: 900 1.75rem/1 var(--font-d); text-transform: uppercase; }
+.ins-l{ list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ins-o{ width: 100%; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 16px; border-radius: 14px; border: 1.5px solid #cfc9bf; background: #fff; color: var(--ink); font: inherit; font-weight: 600; text-align: left; cursor: pointer; transition: border-color 160ms ease, background-color 160ms ease, transform 140ms var(--ease-out); }
+.ins-o b{ white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ins-o:active{ transform: scale(.98); }
+@media (hover: hover){ .ins-o:hover{ border-color: var(--ink); } }
+.ins-o:focus-visible{ outline: 3px solid var(--red); outline-offset: 2px; }
+.ins-n{ margin: 0; font-size: .8125rem; color: #6b665f; }
+.ins-act{ display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; }
+.ins-act .linkbtn{ color: var(--ink); font-weight: 700; text-decoration: underline; min-height: 44px; display: inline-flex; align-items: center; }
+@keyframes ins-up{ from{ transform: translate3d(0, 40px, 0); opacity: 0; } }
+@media (min-width: 900px){ .ins{ width: 460px; margin: auto; } .ins-in{ margin: 0; } }
+@media (prefers-reduced-motion: reduce){ .ins-in{ animation: none; } }
+body.motion-off .ins-in{ animation: none; }
+
+/* Plan elegido, en el acceso */
+.plan-pick{ margin: 0; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--red); background: rgba(224,38,44,.12); font-size: .9375rem; }
+.ins-act .btn-line{ color: var(--ink); border-color: var(--ink); }

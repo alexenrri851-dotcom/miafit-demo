@@ -46,6 +46,10 @@ const weekKey = () => { const d = new Date(); const j = new Date(d.getFullYear()
 const EYE = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.600-6.500 10-6.500S22 12 22 12s-3.600 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg>';
 const TICK = '<svg class="tick" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
 const MAILRE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+function planPick(dentro) {
+  let p = null; try { p = JSON.parse(sessionStorage.getItem('miafit.demo.plan')); } catch { /* nada */ }
+  return p && p.name ? `<p class="plan-pick" role="status">Has elegido <strong>${esc(p.name)}</strong> (${esc(p.price)}) para ${esc(p.act)}. ${dentro ? 'Inscripción de demo: no se ha cobrado ni avisado al gimnasio.' : 'Entra para seguir con la inscripción de demo.'}</p>` : '';
+}
 function viewLogin() {
   const remembered = get('remember', null);
   document.title = 'Acceso de socios · MIA FIT (demo)';
@@ -53,7 +57,7 @@ function viewLogin() {
   root.innerHTML = `<main class="app-login" id="app-main" tabindex="-1"><div class="login-card board in">
     <a class="back" href="#inicio">Volver a la web</a>
     <img src="img/logo-marca.webp" width="296" height="462" alt="" class="lg-logo">
-    <h1>Área de usuario</h1>
+    <h1>Área de usuario</h1>${planPick()}
     <p class="demo-flag" role="note">Acceso de demostración. No protege nada y no guarda tu contraseña.</p>
     <form id="login-form" novalidate>
       <label for="l-email">Correo</label>
@@ -124,7 +128,7 @@ const DAYKEYS = C.DAYS.map(d => d[0]);
 
 function viewResumen() {
   const nx = nextClass(), done = get('done-' + weekKey(), {}), n = Object.values(done).filter(Boolean).length;
-  shell('resumen', `<p class="lead">Hola, ${esc(C.DEMO_USER.name)}. Esta es tu semana de demostración.</p>
+  shell('resumen', `<p class="lead">Hola, ${esc(C.DEMO_USER.name)}. Esta es tu semana de demostración.</p>${planPick(true)}
     <div class="p-grid">
       <section class="card"><h2>Próxima clase <span class="badge">Ejemplo</span></h2>${nx ? `<p class="big">${esc(nx.classes.join(' · '))}</p><p>${nx.today ? 'Hoy' : esc(nx.day)}, ${esc(nx.t)}</p><p class="muted">Sacada de la parrilla publicada en septiembre de 2026.</p><a class="btn btn-line" href="#portal/horarios">Ver horarios y reservar</a>` : '<p>No hay clases en la parrilla.</p>'}</section>
       <section class="card"><h2>Sesiones de la semana <span class="badge">Ejemplo</span></h2><p class="big">${n} de ${DAYKEYS.length}</p><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${DAYKEYS.length}" aria-valuenow="${n}" aria-label="Sesiones hechas esta semana"><i style="transform:scaleX(${n / DAYKEYS.length})"></i></div><p class="muted">Márcalas en «Mi entrenamiento».</p><a class="btn btn-line" href="#portal/entrenamiento">Ir a mi entrenamiento</a></section>
