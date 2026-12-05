@@ -95,6 +95,13 @@ html.loading{ overflow: hidden; }
   </section>
 
   <!-- Cinta de disciplinas (decorativa: las mismas clases están en la sección siguiente) -->
+  <!-- Manifiesto: las palabras se encienden al bajar, y cifras reales que cuentan -->
+  <section class="mani" id="mani" aria-labelledby="h-mani">
+    <p class="kicker"><span>01</span> — Quiénes somos</p>
+    <h2 id="h-mani" class="mani-t">Ring, hierro y clases en grupo en Tavernes Blanques. Boxeo, MMA y musculación para entrenar <em>en serio</em>, a tu ritmo, desde el <em>primer día</em>.</h2>
+    <ul class="mani-n" id="mani-n"></ul>
+  </section>
+
   <!-- Recorrido: 4 capítulos que cambian al bajar -->
   <section class="tour" id="tour" aria-label="Recorrido por MIA FIT"></section>
 
@@ -103,7 +110,7 @@ html.loading{ overflow: hidden; }
   <!-- 2. Entrenamientos -->
   <section class="sec" id="entrenamientos" data-scene="1" aria-labelledby="h-ent">
     <div class="board">
-      <header class="sec-head"><h2 id="h-ent">Qué puedes entrenar</h2><p>Catorce actividades, cada una con su horario. Baja o desliza para verlas todas.</p></header>
+      <header class="sec-head"><p class="kicker"><span>02</span> — Catorce actividades</p><h2 id="h-ent">Qué puedes entrenar</h2><p>Catorce actividades, cada una con su horario. Baja o desliza para verlas todas.</p></header>
       <div class="act" id="act"></div>
       <aside class="kids" id="kids" aria-labelledby="h-kids"></aside>
       <aside class="premium" aria-labelledby="h-prem">
@@ -128,7 +135,7 @@ html.loading{ overflow: hidden; }
 
   <!-- 3. Equipamiento: zonas que se ven en las fotos -->
   <section class="sec" id="equipamiento" data-scene="2" aria-labelledby="h-eq">
-    <header class="sec-head plain"><h2 id="h-eq">La sala, tal como es</h2><p>Cinco zonas, tal como salen en las fotos reales del gimnasio.</p></header>
+    <header class="sec-head plain"><p class="kicker"><span>04</span> — Fotos reales</p><h2 id="h-eq">La sala, tal como es</h2><p>Cinco zonas, tal como salen en las fotos reales del gimnasio.</p></header>
     <div class="zone-nav" id="zone-nav" role="group" aria-label="Ir a una zona"></div>
     <div class="zc-track" id="gear" tabindex="0" aria-label="Fotos de la sala, desliza para ver más"></div>
   </section>
@@ -136,7 +143,7 @@ html.loading{ overflow: hidden; }
   <!-- 4. Horarios -->
   <section class="sec" id="horarios" data-scene="3" aria-labelledby="h-hor">
     <div class="board">
-      <header class="sec-head"><h2 id="h-hor">Horarios de clases</h2><p data-schedule-note></p></header>
+      <header class="sec-head"><p class="kicker"><span>05</span> — Semana tipo</p><h2 id="h-hor">Horarios de clases</h2><p data-schedule-note></p></header>
       <div class="filters" role="group" aria-label="Filtrar por familia" id="filters"></div>
       <div class="day-tabs" role="tablist" aria-label="Día de la semana" id="day-tabs"></div>
       <div class="day-panel" id="day-panel" role="tabpanel" tabindex="0"></div>
@@ -153,14 +160,14 @@ html.loading{ overflow: hidden; }
   <!-- 5. Tarifas -->
   <section class="sec" id="tarifas" data-scene="3" aria-labelledby="h-tar">
     <div class="board board-prices">
-      <header class="sec-head"><h2 id="h-tar">Tarifas</h2><p class="source" data-tarifas-note></p></header>
+      <header class="sec-head"><p class="kicker"><span>06</span> — Precios publicados</p><h2 id="h-tar">Tarifas</h2><p class="source" data-tarifas-note></p></header>
       <div class="prices" id="prices"></div>
     </div>
   </section>
 
   <!-- 6. El gimnasio y su comunidad -->
   <section class="sec" id="gimnasio" data-scene="4" aria-labelledby="h-gym">
-    <header class="sec-head plain"><h2 id="h-gym">El gimnasio y su gente</h2></header>
+    <header class="sec-head plain"><p class="kicker"><span>07</span> — Tavernes Blanques</p><h2 id="h-gym">El gimnasio y su gente</h2></header>
     <div class="community">
       <figure class="ph-photo p1"><div class="px"><img src="img/reel-2026-10-06.webp" width="360" height="640" loading="lazy" alt="Un chico boxea con vendas rojas junto al ring de la sala de MIA FIT."></div></figure>
       <p class="big-lema" aria-label="Fuerza con clase. Alma de familia.">Fuerza con <em class="brush">clase</em>. Alma de <em class="brush">familia</em>.</p>
@@ -175,6 +182,7 @@ html.loading{ overflow: hidden; }
     <div class="res-top">
       <div class="res-score"><strong data-rating></strong><span class="stars" aria-hidden="true">★★★★★</span><p data-rating-n></p></div>
       <div class="res-text">
+        <p class="kicker"><span>08</span> — Google Maps</p>
         <h2 id="h-res">Lo que dicen<br>los socios</h2>
         <p class="muted" data-rating-src></p>
         <a class="btn btn-line" data-maps target="_blank" rel="noopener" href="#">Leer las reseñas en Google</a>
@@ -192,7 +200,7 @@ html.loading{ overflow: hidden; }
     <div class="loc">
       <figure class="facade" id="facade"></figure>
       <div class="loc-text">
-        <p class="kicker">Cómo llegar</p>
+        <p class="kicker"><span>09</span> — Cómo llegar</p>
         <h2 id="h-ubi">Ven a<br>vernos</h2>
         <dl class="llegar" id="llegar-dl"></dl>
         <div class="loc-cta">
@@ -209,7 +217,7 @@ html.loading{ overflow: hidden; }
   <!-- 8. Contacto -->
   <section class="sec" id="contacto" data-scene="5" aria-labelledby="h-con">
     <div class="board">
-      <header class="sec-head"><h2 id="h-con">Pregúntanos</h2><p data-booking></p></header>
+      <header class="sec-head"><p class="kicker"><span>10</span> — Dudas</p><h2 id="h-con">Pregúntanos</h2><p data-booking></p></header>
       <div class="contact-grid">
         <div class="contact-ways">
           <a class="btn btn-red" data-wa data-wa-label="Escribir por WhatsApp" href="#" hidden>Escribir por WhatsApp</a>
@@ -232,7 +240,7 @@ html.loading{ overflow: hidden; }
   <!-- Cierre -->
   <section class="fin" id="fin" aria-labelledby="h-fin">
     <img class="fin-bg" src="img/logo-marca.webp" width="296" height="462" alt="" loading="lazy">
-    <p class="kicker"><span>08</span> — Tu turno</p>
+    <p class="kicker"><span>11</span> — Tu turno</p>
     <h2 id="h-fin"><span>Explora.</span><span class="r">Supera.</span><span>Crece.</span></h2>
     <p class="fin-p">Tu primer día empieza aquí. Elige clase y hora, y te esperamos.</p>
     <a class="btn btn-red" href="#primer-dia">Reservar mi primer día <span aria-hidden="true">→</span></a>

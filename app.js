@@ -5,7 +5,7 @@ import { startScene } from './scene3d.js';
 import { startEscena } from './escena.js';
 import { esc, applyWa, hasSession, pricesHtml } from './shared.js';
 import { renderActividades } from './actividades.js';
-import { renderZonas, renderTour, startProgress } from './recorrido.js';
+import { renderZonas, renderTour, startProgress, renderMani } from './recorrido.js';
 import { renderRibbon, renderKids, renderGallery, renderLocation } from './secciones.js';
 import { renderPrimerDia, renderResenas, renderLlegar } from './primerdia.js';
 
@@ -157,7 +157,7 @@ function syncUser() { const b = $('#user-btn'); if (b) b.href = hasSession() ? '
 /* ---------- arranque ---------- */
 let scene = null;
 function init() {
-  fillCfg(); renderActividades(); renderRibbon(); renderKids(); renderZonas(); renderTour(); startProgress(); renderGallery(); renderLocation(); renderPrimerDia(); renderResenas(); renderLlegar(); fillWa(); renderPrices(); renderSchedule(); bindSchedule(); bindForm(); setupReveal();
+  fillCfg(); renderActividades(); renderRibbon(); renderKids(); renderZonas(); renderMani(); renderTour(); startProgress(); renderGallery(); renderLocation(); renderPrimerDia(); renderResenas(); renderLlegar(); fillWa(); renderPrices(); renderSchedule(); bindSchedule(); bindForm(); setupReveal();
   motionOff = localStorage.getItem('miafit.motion') === 'off';
   const applyMotion = () => { document.body.classList.toggle('motion-off', motionState()); $$('[data-motion]').forEach(b => { b.setAttribute('aria-pressed', String(motionState())); const st = b.querySelector('.mv-state'); if (st) st.textContent = motionState() ? ' · activado' : ''; }); scene && scene.setPaused(motionState()); parallax(); escenaCtl && escenaCtl.refresh(); };
   setMotion = v => { motionOff = !!v; localStorage.setItem('miafit.motion', motionOff ? 'off' : 'on'); applyMotion(); };

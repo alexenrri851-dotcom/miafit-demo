@@ -70,3 +70,28 @@ export function startProgress() {
   addEventListener('scroll', upd, { passive: true }); upd();
   const fin = $('#fin'); if (fin) new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { fin.classList.add('in'); o.disconnect(); } }), { threshold: .3 }).observe(fin);
 }
+
+/* ---- Manifiesto: cada palabra se enciende al pasar por la pantalla; las cifras (reales) cuentan al aparecer ---- */
+export function renderMani() {
+  const el = $('#mani'); if (!el) return;
+  const t = $('.mani-t', el);
+  // se parte en palabras conservando el <em> de las destacadas
+  t.innerHTML = [...t.childNodes].map(n => (n.textContent.match(/\S+\s*/g) || []).map(w => `<span class="w${n.nodeType === 1 ? ' hl' : ''}">${esc(w)}</span>`).join('')).join('');
+  const ws = [...t.querySelectorAll('.w')];
+  const N = [[C.RESENAS.nota, '★ de media en Google'], [String(C.RESENAS.total), 'reseñas en Google'], ['14', 'actividades'], [String(C.ZONAS.length), 'zonas en la sala']];
+  $('#mani-n', el).innerHTML = N.map(([v, l]) => `<li><b data-to="${esc(v)}">${esc(v)}</b><span>${esc(l)}</span></li>`).join('');
+  const upd = () => {
+    if (still()) { ws.forEach(w => w.classList.add('on')); return; }
+    const r = t.getBoundingClientRect(), p = (innerHeight * .8 - r.top) / (r.height + innerHeight * .3);
+    ws.forEach((w, i) => w.classList.toggle('on', i / ws.length < p));
+  };
+  addEventListener('scroll', upd, { passive: true }); upd();
+  new IntersectionObserver((es, o) => es.forEach(e => {
+    if (!e.isIntersecting) return; o.disconnect(); if (still()) return;
+    el.querySelectorAll('[data-to]').forEach(b => {
+      const to = b.dataset.to, dec = to.includes(','), end = parseFloat(to.replace(',', '.')), t0 = performance.now();
+      const f = now => { const k = Math.min(1, (now - t0) / 1400), v = end * (1 - (1 - k) ** 3); b.textContent = dec ? v.toFixed(1).replace('.', ',') : Math.round(v); if (k < 1) requestAnimationFrame(f); };
+      requestAnimationFrame(f);
+    });
+  }), { threshold: .4 }).observe($('#mani-n', el));
+}
