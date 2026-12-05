@@ -90,9 +90,13 @@ export function renderResenas() {
   el.querySelector('[data-rating]').textContent = R.nota;
   el.querySelector('[data-rating-n]').textContent = `${R.total} reseñas en Google`;
   el.querySelector('[data-rating-src]').textContent = `Dato público de Google Maps, consultado el ${R.fecha}.`;
+  const st = n => '★'.repeat(n) + '☆'.repeat(5 - n), cit = $('#citas');
+  cit.innerHTML = C.CITAS.map(([n, e, f, t]) => `<li class="cita"><span class="cit-st" aria-label="${e} de 5 estrellas">${st(e)}</span><blockquote>«${esc(t)}»</blockquote><p class="cit-who">${esc(n)} · ${esc(f)} · Google</p></li>`).join('');
+  el.querySelector('[data-cit-note]').textContent = `Selección de ${C.CITAS.length} reseñas de 4 y 5 estrellas, copiadas tal cual. La nota ${R.nota} es la media de las ${R.total}, incluidas las negativas.`;
   const imgs = [...C.ZONAS.flatMap(z => z.photos.map(p => ({ ...p, cap: z.name }))), { ...C.GALERIA[1], cap: 'La sala' }];
   $('#carrusel').innerHTML = imgs.map(p => `<figure class="car-i"><img src="${p.src}" width="${p.w}" height="${p.h}" loading="lazy" decoding="async" alt="${esc(p.alt)}"><figcaption>${esc(p.cap)}</figcaption></figure>`).join('');
   const track = $('#carrusel');
+  el.addEventListener('click', e => { const c = e.target.closest('[data-cit]'); if (!c) return; cit.scrollBy({ left: (c.dataset.cit === 'next' ? 1 : -1) * (cit.firstElementChild.offsetWidth + 14), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
   el.addEventListener('click', e => { const b = e.target.closest('[data-car]'); if (!b) return; const w = track.querySelector('.car-i').offsetWidth + 12; track.scrollBy({ left: (b.dataset.car === 'next' ? 1 : -1) * w, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
 }
 

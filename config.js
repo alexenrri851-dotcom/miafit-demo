@@ -111,6 +111,22 @@ export const ZONAS = [
 export const GALERIA = [ph('fachada', 1600, 720, 'Fachada de MIA FIT con el rótulo y la puerta de entrada.'), ph('sala-sala-amplia', 720, 1280, 'La sala amplia de MIA FIT, con mancuernas al fondo y luz cálida.')];
 // Nota pública de Google Maps (ficha del enlace de Maps). Sin citas: las reseñas que se enseñen las elige MIA FIT.
 export const RESENAS = { nota: '4,6', total: 56, fecha: '5 de diciembre de 2026' };
+// Fragmentos literales de reseñas públicas de Google Maps (4 y 5 estrellas), consultadas el 5-12-2026. Nombre con inicial.
+// Pendiente de que MIA FIT confirme que quiere mostrarlas. Es una selección: la nota media incluye también las negativas.
+export const CITAS = [
+  ['Raul S.', 5, 'hace 4 días', 'Gimnasio clásico de barrio dónde la gente saluda y se respira buen ambiente.'],
+  ['Jordi L.', 5, 'hace 11 meses', 'Se nota mucho la diferencia en cuanto al personal y la comunidad respecto de un gimnasio comercial.'],
+  ['Medina K.', 5, 'hace 5 meses', 'Gimnasio top, completo, infinidad de actividades y máquinas, Jose un crack con el boxeo'],
+  ['Daniela', 4, 'hace un año', 'Las instalaciones están siempre limpias y el personal es amable y dispuesto a ayudar en todo momento.'],
+  ['Iván B.', 5, 'hace un año', 'Gimnasio bastante grande y acogedor, lo que lo hace más familiar. Monitores agradables y atentos'],
+  ['Juan M.', 5, 'hace un año', 'Un lugar donde te tratan como tu familia... y muy buen ambiente'],
+  ['Esther N.', 5, 'hace 4 años', 'Super limpios y súper buen trato, las clases son una caña'],
+  ['Idoia S.', 5, 'hace 4 años', 'Gimnasio bien ubicado, a un paso de Valencia, con muchas actividades'],
+  ['Aarón B.', 5, 'hace 4 años', 'Increíble el buen rollo del equipo de entrenadores.'],
+  ['Mariano E.', 5, 'hace 4 años', 'Atención espectacular, atentos y amables al 100%. Todo muy limpio.'],
+  ['MrCoolFunk', 5, 'hace 4 años', 'destacar las clases de boxeo dirigidas de un modo tecnico y personalizado'],
+  ['Jose R.', 5, 'hace 2 años', 'Gimnasio de toda la vida, hierros y ambiente sano.'],
+];
 export const CERCA = ['Alboraya', 'Almàssera', 'Orriols', 'Torrefiel'];     // zonas cercanas (geografía pública)
 
 export const FORM_DEMO_NOTE = 'Demo: este formulario no envía nada.';

@@ -1,0 +1,53 @@
+/* MIA FIT · reseñas en tarjetas, cabecera con foto del portal y aspecto de ordenador
+   (fotos en blanco y negro que se colorean, titulares enormes, etiquetas monoespaciadas, tarjetas altas) */
+.mono{ font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+
+/* Reseñas: tarjetas grandes con la frase entre comillas */
+.citas{ list-style: none; margin: 0 0 10px; padding: 0 0 6px; display: grid; grid-auto-flow: column; grid-auto-columns: min(84%, 360px); gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+.citas::-webkit-scrollbar{ display: none; }
+.citas:focus-visible{ outline: 3px solid var(--paper); outline-offset: 2px; }
+.cita{ scroll-snap-align: start; display: grid; grid-template-rows: auto 1fr auto; gap: 14px; padding: 22px 20px; border-radius: 18px; background: #141414; border: 1px solid var(--line); border-bottom: 3px solid var(--red); }
+.cit-st{ color: var(--red); letter-spacing: .12em; font-size: .9375rem; }
+.cita blockquote{ margin: 0; font: 900 1.125rem/1.2 var(--font-d); text-transform: uppercase; text-wrap: pretty; }
+.cit-who{ margin: 0; font: 600 .6875rem/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.cit-note{ margin: 0 0 36px; font-size: .8125rem; }
+
+/* Portal: cabecera con foto real que se acerca despacio */
+.p-hero{ position: relative; overflow: hidden; border-radius: 18px; min-height: 120px; display: flex; align-items: flex-end; padding: 18px 20px; isolation: isolate; }
+.p-hero img{ position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; z-index: -2; animation: p-kb 14s ease-out both; }
+.p-hero::before{ content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(11,11,11,.15), rgba(11,11,11,.85)), linear-gradient(90deg, rgba(224,38,44,.28), transparent 60%); }
+.p-hero h1{ margin: 0; }
+@keyframes p-kb{ from{ transform: scale(1.14); } to{ transform: scale(1); } }
+.card{ transition: transform 200ms var(--ease-out), border-color 200ms ease; }
+@media (hover: hover){ .card:hover{ transform: translate3d(0, -3px, 0); border-color: rgba(224,38,44,.6); } }
+@media (min-width: 900px){ .p-hero{ min-height: 180px; padding: 24px 28px; } }
+@media (prefers-reduced-motion: reduce){ .p-hero img{ animation: none; } .card{ transition: none; } }
+body.motion-off .p-hero img{ animation: none; }
+
+/* ---- Ordenador ---- */
+@media (min-width: 900px){
+  .kicker, .act-top .kicker, .car-head .kicker{ font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-weight: 600; letter-spacing: .12em; }
+  .sec-head{ max-width: none; }
+  .sec-head h2{ font-size: clamp(3rem, 6.4vw, 6rem); line-height: .92; letter-spacing: -.02em; }
+  .res-text h2, .pd-head h2{ font-size: clamp(3rem, 5.6vw, 5.5rem); line-height: .92; }
+
+  /* fotos en blanco y negro que recuperan el color al pasar el ratón */
+  .act-ph img, .car-i img, .px img, .gal img{ filter: grayscale(1) contrast(1.08); transition: filter 500ms ease, transform 700ms var(--ease-out); }
+  @media (hover: hover){ .act-c:hover .act-ph img, .car-i:hover img, .px:hover img, .gal:hover img{ filter: none; transform: scale(1.04); } }
+
+  /* carrusel de actividades: tarjetas altas */
+  .act-track{ grid-auto-columns: clamp(340px, 30vw, 440px); column-gap: 18px; }
+  .act-ph{ aspect-ratio: 4 / 3.4; }
+  .act-c{ border-bottom: 3px solid var(--red); }
+  .act-tx h3{ font-size: 2rem; }
+  .act-n{ font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+
+  /* carrusel de fotos y reseñas: más grandes */
+  .carrusel{ grid-auto-columns: clamp(320px, 30vw, 460px); gap: 18px; }
+  .citas{ grid-auto-columns: clamp(340px, 30vw, 440px); gap: 18px; }
+  .cita{ padding: 30px 28px; min-height: 300px; }
+  .cita blockquote{ font-size: 1.5rem; }
+  .res-sec{ max-width: 1400px; }
+}
+@media (min-width: 900px) and (prefers-reduced-motion: reduce){ .act-ph img, .car-i img, .px img, .gal img{ transition: none; } }
+@media (min-width: 900px) and (max-height: 860px){ .act-ph{ aspect-ratio: 16 / 10; } .act-track{ grid-auto-columns: clamp(320px, 28vw, 400px); } }

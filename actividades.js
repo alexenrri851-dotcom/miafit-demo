@@ -79,7 +79,7 @@ export function renderActividades() {
   const fromPage = () => {
     if (!pinned) return;
     const r = Math.min(1, Math.max(0, (top0 - el.getBoundingClientRect().top) / range));
-    want = r * range; track.scrollLeft = want; paint();
+    track.scrollLeft = r * range; want = track.scrollLeft; paint();   // el navegador puede recortar el valor: se guarda el real
   };
   const pageTop = () => el.getBoundingClientRect().top + scrollY - top0;
   // deslizar de lado (dedo, trackpad o teclado) mueve la página al mismo punto, para no perder el hilo
@@ -90,6 +90,7 @@ export function renderActividades() {
   addEventListener('scroll', fromPage, { passive: true });
   addEventListener('resize', () => { layout(); fromPage(); });
   layout(); fromPage();
+  new ResizeObserver(() => { layout(); fromPage(); }).observe(track);   // fotos que terminan de cargar o cambio de tamaño
 
   el.addEventListener('click', e => {
     const g = e.target.closest('[data-act-go]');

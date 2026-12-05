@@ -104,6 +104,8 @@ function viewLogin() {
 
 /* ---- portal: la cabecera y la navegación se quedan; solo cambia el contenido ---- */
 let asistente = null;
+// foto de cabecera por apartado (fotos reales de la sala)
+const BAN = { resumen: 'sala-sala-amplia', entrenamiento: 'sala-mancuernas', horarios: 'sala-spinning', calendario: 'zona-funcional', contacto: 'fachada', tarifas: 'sala-racks', membresia: 'sala-bancos', acceso: 'fachada', perfil: 'sala-maquinas', ayuda: 'sala-discos', mas: 'sala-fila-maquinas' };
 function shell(id, inner) {
   const sec = SECTIONS.find(s => s[0] === id);
   document.title = sec[1] + ' · Portal de socios · MIA FIT (demo)';
@@ -118,7 +120,7 @@ function shell(id, inner) {
   const changed = root.dataset.sec !== id; root.dataset.sec = id;
   $$('.p-nav a', p).forEach(a => { const s = a.dataset.sec, cur = s === id || (s === 'mas' && MORE.some(m => m[0] === id) ); if (cur) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   const main = $('.p-main', p);
-  main.innerHTML = `<h1>${sec[1]}</h1>${inner}<p class="sr" id="p-live" role="status" aria-live="polite"></p>`;
+  main.innerHTML = `<header class="p-hero"><img src="img/${BAN[id] || 'sala-sala-amplia'}.webp" alt="" width="720" height="1280" decoding="async"><h1>${sec[1]}</h1></header>${inner}<p class="sr" id="p-live" role="status" aria-live="polite"></p>`;
   main.classList.toggle('enter', false);
   if (changed && !still()) { void main.offsetWidth; main.classList.add('enter'); }
   if (pendingSay) { const t = pendingSay; pendingSay = ''; setTimeout(() => { const l = $('#p-live'); if (l) l.textContent = t; }, 50); }

@@ -30,6 +30,7 @@ html.loading{ overflow: hidden; }
 <link rel="stylesheet" href="primerdia.css">
 <link rel="stylesheet" href="calendario.css">
   <link rel="stylesheet" href="actividades.css">
+  <link rel="stylesheet" href="escritorio.css">
 <noscript><style>#intro{ display: none; } html.loading{ overflow: auto; }</style></noscript>
 </head>
 <body data-view="publico">
@@ -176,6 +177,9 @@ html.loading{ overflow: hidden; }
         <a class="btn btn-line" data-maps target="_blank" rel="noopener" href="#">Leer las reseñas en Google</a>
       </div>
     </div>
+    <div class="car-head"><p class="kicker">Reseñas en Google</p><div class="car-btns"><button type="button" class="car-b" data-cit="prev" aria-label="Reseña anterior">←</button><button type="button" class="car-b" data-cit="next" aria-label="Reseña siguiente">→</button></div></div>
+    <ul class="citas" id="citas" tabindex="0" aria-label="Reseñas de Google, desliza para ver más"></ul>
+    <p class="muted cit-note" data-cit-note></p>
     <div class="car-head"><p class="kicker">La sala, foto a foto</p><div class="car-btns"><button type="button" class="car-b" data-car="prev" aria-label="Foto anterior">←</button><button type="button" class="car-b" data-car="next" aria-label="Foto siguiente">→</button></div></div>
     <div class="carrusel" id="carrusel" tabindex="0" aria-label="Fotos reales de MIA FIT, desliza para ver más"></div>
   </section>

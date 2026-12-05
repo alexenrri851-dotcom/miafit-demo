@@ -18,7 +18,7 @@ function pose(k, mobile) {
     5: { g: { x: .8, y: -.55, s: .5, rx: 0, ry: 0, rz: 0 }, d: [ID, OFF, OFF, OFF], pz: FLAT, tick: 0, sh: { y: -1.5, sx: 1.1, o: .6 } },
   }[k];
   if (mobile) { const g = P.g; return { ...P, g: { ...g, x: .3, y: -.56, s: g.s * (k === 5 ? .36 : .5) } }; }   // móvil: detrás y abajo
-  return P;
+  return { ...P, g: { ...P.g, s: P.g.s * 1.38 } };   // ordenador: el disco más grande
 }
 const mix = (a, b, t) => Array.isArray(a) ? a.map((v, i) => mix(v, b[i], t)) : typeof a === 'object' ? Object.fromEntries(Object.keys(a).map(k => [k, mix(a[k], b[k], t)])) : lerp(a, b, t);
 function blend(s, mobile) {

@@ -42,10 +42,12 @@ export function startEscena({ section, onProgress = () => {}, isStill = () => fa
     const w = stick.clientWidth, h = stick.clientHeight, d = Math.min(devicePixelRatio || 1, mobile ? 2 : 1.5);
     const W = Math.round(w * d), H = Math.round(h * d); if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; last = -1; }
   }
+  // ordenador: el vídeo vertical ocupa más ancho (58 % de la pantalla) y se recorta un poco arriba y abajo
+  function big(f, W, H) { const k = Math.max(H / f.height, W * .58 / f.width), w = f.width * k, h = f.height * k; ctx.drawImage(f, (W - w) / 2, (H - h) * .4, w, h); }
   function cover(img, W, H) { const k = Math.max(W / img.width, H / img.height), w = img.width * k, h = img.height * k; ctx.drawImage(img, (W - w) / 2, (H - h) / 2, w, h); }
   function frameAt(f, W, H) {
     if (mobile) { cover(f, W, H); return; }
-    const k = H / f.height, w = f.width * k; ctx.drawImage(f, (W - w) / 2, 0, w, H);
+    big(f, W, H);
   }
   // fundido entre dos fotogramas vecinos: el vídeo se mueve sin saltos aunque el scroll vaya a tirones
   function paintBlend(fi) {
@@ -61,7 +63,7 @@ export function startEscena({ section, onProgress = () => {}, isStill = () => fa
       const f = frames[idx]; if (mobile) { cover(f, W, H); return; }
       // ordenador: el vídeo es vertical; se ve entero y detrás va el mismo fotograma ampliado y oscurecido (sin filtros: barato)
       cover(f, W, H); ctx.fillStyle = 'rgba(11,11,11,.78)'; ctx.fillRect(0, 0, W, H);
-      const k = H / f.height, w = f.width * k; ctx.drawImage(f, (W - w) / 2, 0, w, H); return;
+      big(f, W, H); return;
     }
     if (mode !== 'placeholder') return;
     if (mobile) { cover(placeholder, W, H); return; }
