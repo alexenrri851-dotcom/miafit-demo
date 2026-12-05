@@ -50,10 +50,20 @@ function renderSchedule() {
   $('#filters').innerHTML = [['todas', 'Todas'], ...C.FAMILIES.map(f => [f.id, f.name])].map(([id, n]) => `<button type="button" class="chip" data-fam="${id}" aria-pressed="${state.fam === id}">${esc(n)}</button>`).join('');
   $('#week').innerHTML = `<thead><tr><th class="t" scope="col">Hora</th>${C.DAYS.map(d => `<th scope="col">${d[1]}</th>`).join('')}</tr></thead><tbody>${C.SCHEDULE.map(r => `<tr><th class="t" scope="row">${esc(r.t)}</th>${C.DAYS.map(d => `<td>${(r.d[d[0]] || []).map(c => clsEl(c, false, d[0], r.t)).join('')}</td>`).join('')}</tr>`).join('')}</tbody>`;
   $('#week').setAttribute('aria-label', 'Parrilla semanal de clases');
-  $('#day-tabs').innerHTML = C.DAYS.map(([k, n]) => `<button role="tab" type="button" id="dt-${k}" aria-controls="day-panel" aria-selected="${state.day === k}" tabindex="${state.day === k ? 0 : -1}" data-day="${k}" aria-label="${n}">${k}</button>`).join('');
-  const rows = C.SCHEDULE.filter(r => (r.d[state.day] || []).length);
+  // móvil: días con su fecha de esta semana, y cada franja en una línea con píldoras que se tocan para reservar
+  const now = new Date(), dow = (now.getDay() + 6) % 7, mon = new Date(now); mon.setDate(now.getDate() - dow + (dow > 4 ? 7 : 0));   // sábado y domingo: la semana que viene
+  const dateOf = i => { const d = new Date(mon); d.setDate(mon.getDate() + i); return d.getDate(); };
+  $('#day-tabs').innerHTML = C.DAYS.map(([k, n], i) => `<button role="tab" type="button" id="dt-${k}" aria-controls="day-panel" aria-selected="${state.day === k}" tabindex="${state.day === k ? 0 : -1}" data-day="${k}" aria-label="${n} ${dateOf(i)}${i === dow ? ', hoy' : ''}"${i === dow ? ' class="hoy"' : ''}><span>${k}</span><b>${dateOf(i)}</b></button>`).join('');
+  const vis = c => state.fam === 'todas' || C.familyOf(c).id === state.fam;
+  const rows = C.SCHEDULE.filter(r => (r.d[state.day] || []).some(vis));
+  const isToday = 'LMXJV'[dow] === state.day, mm = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; }, nowM = now.getHours() * 60 + now.getMinutes();
+  const ahora = isToday ? rows.findIndex(r => { const [a, b] = r.t.split('-').map(mm); return nowM >= a && nowM < b; }) : -1;
+  const sig = isToday ? rows.findIndex(r => mm(r.t.split('-')[0]) > nowM) : -1;
   $('#day-panel').setAttribute('aria-labelledby', 'dt-' + state.day);
-  $('#day-panel').innerHTML = rows.map(r => `<div class="row"><time>${esc(r.t)}</time><div>${r.d[state.day].map(c => clsEl(c, true, state.day, r.t)).join('')}</div></div>`).join('');
+  $('#day-panel').innerHTML = rows.length ? `<p class="hint">Toca una clase para reservar tu primer día. Desliza para cambiar de día.</p>` + rows.map((r, i) => { const [a, b] = r.t.split('-'), flag = i === ahora ? 'Ahora' : i === sig ? 'Siguiente' : '';
+    return `<div class="hrow${flag ? ' is-' + (i === ahora ? 'now' : 'next') : ''}"><time datetime="${esc(a)}">${esc(a)}<small>${esc(b)}</small></time><div class="pills">${flag ? `<span class="flag">${flag}</span>` : ''}${r.d[state.day].filter(vis).map(c => { const f = C.familyOf(c);
+      return `<a href="#primer-dia" class="pill" data-f="${f.id}" data-pick="${esc(c)}" data-day="${state.day}" data-time="${esc(r.t)}" aria-label="${esc(c)}, ${esc(r.t)}. Reservar mi primer día"><i aria-hidden="true"></i>${esc(c)}${tagFor(c) ? `<small>${esc(tagFor(c).replace('De ', '').replace(' años', ''))}</small>` : ''}</a>`; }).join('')}</div></div>`; }).join('')
+    : '<p class="hint">No hay clases de este tipo este día. Prueba otro día o «Todas».</p>';
   $('#legend').innerHTML = C.FAMILIES.map(f => `<li><i data-f="${f.id}"></i>${esc(f.name)}</li>`).join('');
 }
 function bindSchedule() {
@@ -66,6 +76,16 @@ function bindSchedule() {
     e.preventDefault(); state.day = keys[i]; renderSchedule(); $(`#dt-${state.day}`).focus();
   });
   const dow = new Date().getDay(); if (dow >= 1 && dow <= 5) state.day = 'LMXJV'[dow - 1];
+  // deslizar el panel cambia de día
+  const panel = $('#day-panel'); let x0 = null, y0 = 0;
+  panel.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') { x0 = e.clientX; y0 = e.clientY; } });
+  panel.addEventListener('pointerup', e => {
+    if (x0 === null) return; const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    const keys = C.DAYS.map(d => d[0]), i = keys.indexOf(state.day) + (dx < 0 ? 1 : -1); if (i < 0 || i >= keys.length) return;
+    state.day = keys[i]; renderSchedule();
+    if (!motionState()) { panel.classList.remove('in-r', 'in-l'); void panel.offsetWidth; panel.classList.add(dx < 0 ? 'in-r' : 'in-l'); }
+  });
 }
 
 /* ---------- movimiento: revelados, máscaras, parallax ---------- */

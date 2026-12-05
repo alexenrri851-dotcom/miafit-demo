@@ -233,7 +233,9 @@ main{ outline: none; }
   .gear-item:nth-child(2), .gear-item:nth-child(3), .gear-item:nth-child(4){ margin-top: 0; grid-row: auto; }
   .gear-item:nth-child(1) .px{ aspect-ratio: 3 / 4; }
   .week-wrap, .legend.wide{ display: none; }
-  .day-tabs{ display: flex; gap: 6px; margin-bottom: 16px; }
+  .day-tabs{ display: flex; gap: 6px; margin-bottom: 12px; }
+  .filters{ flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * clamp(22px, 5vw, 64px)) 14px; padding: 0 clamp(22px, 5vw, 64px); }
+  .filters::-webkit-scrollbar{ display: none; } .filters .chip{ flex: none; }
   .day-tabs button{ flex: 1; min-height: 44px; border: 1px solid var(--paper-line); background: transparent; color: var(--fg); font: 800 .875rem var(--font-d); border-radius: 4px; cursor: pointer; transition: background-color 160ms ease, color 160ms ease; }
   .day-tabs button[aria-selected="true"]{ background: var(--paper); color: var(--ink); border-color: var(--paper); }
   .day-panel{ display: grid; gap: 10px; }

@@ -290,3 +290,28 @@ body.motion-off .as-panel{ transition: opacity 120ms linear; transform: none; } 
 body:has(.as-panel.open) .toast{ bottom: auto; top: calc(var(--hh, 64px) + 12px); }
 /* Hueco al final del portal para que el botón del asistente no tape lo último */
 @media (max-width: 899px){ body[data-view="app"] .p-main{ padding-bottom: calc(clamp(20px, 4vw, 48px) + 76px); } }
+/* Horario en el móvil: una línea por franja, píldoras que se tocan */
+@media (max-width: 899.98px){
+  .day-tabs button{ display: grid; justify-items: center; gap: 2px; min-height: 58px; border-radius: 14px; position: relative; }
+  .day-tabs button span{ font-size: .6875rem; letter-spacing: .08em; opacity: .7; }
+  .day-tabs button b{ font: 800 1.125rem/1 var(--font-d); }
+  .day-tabs button.hoy::after{ content: ""; position: absolute; bottom: 6px; width: 5px; height: 5px; border-radius: 50%; background: var(--red); }
+  .day-panel{ gap: 0; touch-action: pan-y; }
+  .day-panel .hint{ margin: 0 0 6px; font-size: .8125rem; color: var(--muted); }
+  .hrow{ display: grid; grid-template-columns: 52px 1fr; gap: 12px; align-items: center; padding: 9px 0; border-bottom: 1px solid rgba(243,239,232,.1); }
+  .hrow time{ font: 700 .9375rem/1.1 var(--font); font-variant-numeric: tabular-nums; }
+  .hrow time small{ display: block; font-size: .6875rem; font-weight: 500; color: var(--muted); }
+  .pills{ display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .pill{ display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 14px 0 11px; border-radius: 20px; background: rgba(243,239,232,.07); border: 1px solid rgba(243,239,232,.14); color: var(--fg); text-decoration: none; font-weight: 600; font-size: .9375rem; transition: background-color 160ms ease, transform 140ms var(--ease-out); }
+  .pill:active{ transform: scale(.96); background: rgba(224,38,44,.25); }
+  .pill:focus-visible{ outline: 3px solid var(--paper); outline-offset: 2px; }
+  .pill i{ width: 8px; height: 8px; border-radius: 50%; background: #8a8a8a; flex: none; }
+  .pill[data-f="musculacion"] i{ background: var(--paper); } .pill[data-f="combate"] i{ background: var(--red); } .pill[data-f="junior"] i{ background: transparent; border: 2px dotted var(--paper); }
+  .pill small{ font-size: .6875rem; color: var(--muted); font-weight: 500; }
+  .flag{ font: 800 .625rem/1 var(--font-d); letter-spacing: .1em; text-transform: uppercase; padding: 5px 8px; border-radius: 10px; background: var(--red); color: #fff; }
+  .hrow.is-next .flag{ background: var(--paper); color: var(--ink); }
+  .hrow.is-now{ background: linear-gradient(90deg, rgba(224,38,44,.14), transparent 70%); margin-inline: -10px; padding-inline: 10px; border-radius: 10px; }
+  .day-panel.in-r{ animation: dp-r 260ms var(--ease-out); } .day-panel.in-l{ animation: dp-l 260ms var(--ease-out); }
+}
+@keyframes dp-r{ from{ opacity: .3; transform: translate3d(28px, 0, 0); } }
+@keyframes dp-l{ from{ opacity: .3; transform: translate3d(-28px, 0, 0); } }
