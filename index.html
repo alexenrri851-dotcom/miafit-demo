@@ -31,6 +31,7 @@ html.loading{ overflow: hidden; }
 <link rel="stylesheet" href="calendario.css">
   <link rel="stylesheet" href="actividades.css">
   <link rel="stylesheet" href="escritorio.css">
+  <link rel="stylesheet" href="recorrido.css">
 <noscript><style>#intro{ display: none; } html.loading{ overflow: auto; }</style></noscript>
 </head>
 <body data-view="publico">
@@ -90,6 +91,9 @@ html.loading{ overflow: hidden; }
   </section>
 
   <!-- Cinta de disciplinas (decorativa: las mismas clases están en la sección siguiente) -->
+  <!-- Recorrido: 4 capítulos que cambian al bajar -->
+  <section class="tour" id="tour" aria-label="Recorrido por MIA FIT"></section>
+
   <div class="ribbon" aria-hidden="true"><div class="rb-track" id="rb-track"></div></div>
 
   <!-- 2. Entrenamientos -->
@@ -127,7 +131,7 @@ html.loading{ overflow: hidden; }
   <section class="sec" id="equipamiento" data-scene="2" aria-labelledby="h-eq">
     <header class="sec-head plain"><h2 id="h-eq">La sala, tal como es</h2><p>Cinco zonas, tal como salen en las fotos reales del gimnasio.</p></header>
     <div class="zone-nav" id="zone-nav" role="group" aria-label="Ir a una zona"></div>
-    <div class="gear" id="gear" tabindex="0" aria-label="Fotos de la sala, desliza para ver más"></div>
+    <div class="zc-track" id="gear" tabindex="0" aria-label="Fotos de la sala, desliza para ver más"></div>
   </section>
 
   <!-- 4. Horarios -->
@@ -225,6 +229,14 @@ html.loading{ overflow: hidden; }
         </form>
       </div>
     </div>
+  </section>
+  <!-- Cierre -->
+  <section class="fin" id="fin" aria-labelledby="h-fin">
+    <img class="fin-bg" src="img/logo-marca.webp" width="296" height="462" alt="" loading="lazy">
+    <p class="kicker"><span>08</span> — Tu turno</p>
+    <h2 id="h-fin"><span>Explora.</span><span class="r">Supera.</span><span>Crece.</span></h2>
+    <p class="fin-p">Tu primer día empieza aquí. Elige clase y hora, y te esperamos.</p>
+    <a class="btn btn-red" href="#primer-dia">Reservar mi primer día <span aria-hidden="true">→</span></a>
   </section>
 </main>
 

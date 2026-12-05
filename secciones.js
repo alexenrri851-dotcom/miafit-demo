@@ -32,16 +32,6 @@ export function renderKids() {
     ${wa('btn btn-line', 'Consultar por WhatsApp', 'Hola, quería información sobre las clases para niños y jóvenes en MIA FIT.')}`;
 }
 
-export function renderZones() {
-  const slides = C.ZONAS.flatMap(z => z.photos.map((p, i) => ({ z, p, first: i === 0 })));
-  $('#gear').innerHTML = slides.map(({ z, p, first }, i) => `<figure class="slide${first ? ' first' : ''}" data-zone="${z.id}" id="${first ? 'zona-' + z.id : 'sl-' + i}"><div class="px">${img(p)}</div><figcaption><strong>${esc(z.name)}</strong>${first ? `<span>${esc(z.text)}</span>` : ''}</figcaption></figure>`).join('');
-  $('#zone-nav').innerHTML = C.ZONAS.map(z => `<button type="button" class="chip" data-go="zona-${z.id}">${esc(z.name)}</button>`).join('');
-  $('#zone-nav').addEventListener('click', e => {
-    const b = e.target.closest('[data-go]'); if (!b) return; const t = document.getElementById(b.dataset.go), g = $('#gear');
-    if (g.scrollWidth > g.clientWidth + 4) g.scrollTo({ left: t.offsetLeft - g.offsetLeft - 12, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); else t.scrollIntoView({ block: 'center' });
-  });
-}
-
 export function renderGallery() { $('#slots').innerHTML = C.GALERIA.map((p, i) => `<figure class="gal g${i} rv"><div class="px">${img(p)}</div></figure>`).join(''); }
 
 export function renderLocation() {
