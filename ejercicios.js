@@ -1,4 +1,4 @@
-/* MIA FIT · biblioteca de ejercicios básicos de la demo. Textos genéricos (borrador de una IA gratuita, revisado y corregido a mano:
+/* MIA FIT · biblioteca de ejercicios básicos de la demo. Textos genéricos (revisados y corregidos a mano:
    sin datos del gimnasio). Cada ejercicio lleva su dibujo de línea en un lienzo de 120 × 80: h = centro de la cabeza,
    b = cuerpo (crema), e = material (rojo). El suelo se dibuja solo. Ejemplos orientativos, no un plan personalizado. */
 
